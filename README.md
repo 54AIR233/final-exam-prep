@@ -19,9 +19,25 @@
 
 直接双击 `index.html`。无需服务器、无需安装依赖、无需构建。进度保存在浏览器 localStorage。
 
+## 换电脑 / 换 AI 接手（资料不丢）
+
+项目同级目录的 `期末冲刺项目_完整包.zip` 含代码 + 185 题 + 策略文档 + **全部 14 份原始资料**（`docs/sources/`：5 份复习资料、教材样章、8 章电子课件）。拷走这个 zip 或整个 `exam-prep/` 文件夹，资料一件不缺。新电脑上的 AI 先读 `docs/AI_HANDOFF.md` 即可接手。
+
+## 当前已部署
+
+- **在线刷题站**：https://final-exam-prep-76809.app.workbuddy.host/?sharecode=MDEURMQD7V （纯网站，不含版权资料）
+- **GitHub Pages**：见下方一键脚本（GitHub MCP 集成无建仓库权限，需手动建空仓库后跑脚本）
+
 ## 云改 + 云部署（GitHub Pages）
 
 本项目是纯静态站点，最适合 GitHub Pages：改完题库 push 即自动上线。
+
+### 一键推送（含全部资料，最省事）
+
+1. 在 GitHub 网页**新建一个空仓库**（不要勾选 Initialize with README），建议私有以免版权资料公开。
+2. 双击 `deploy-to-github.bat`，输入仓库地址，回车。
+3. 脚本自动把**含 `docs/sources/` 全部资料**的完整项目推到 `main`，`.github/workflows/deploy.yml` 在 push 后自动部署 Pages。
+4. 首次推送需 GitHub 账号 + Personal Access Token（`https://github.com/settings/tokens` 生成，勾选 `repo` 权限；密码框填 token 而非登录密码）。
 
 ### 首次部署（选一条路）
 
