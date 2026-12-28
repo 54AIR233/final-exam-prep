@@ -196,3 +196,25 @@ textarea{width:100%;resize:vertical}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Learning expansion and safe terminal lab */
+.study-extra{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(90,130,180,.07)}
+.extra-head{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--accent);font-weight:700;font-size:13px}
+.study-extra h4{margin:12px 0 6px;font-size:16px}
+.study-extra p{line-height:1.7;color:var(--text)}
+.study-extra pre{white-space:pre-wrap;overflow:auto;padding:12px;border-radius:9px;background:#10151d;color:#d6e5f5;line-height:1.55}
+.study-extra ul{padding-left:20px;color:var(--muted);line-height:1.7}
+.extra-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lab-grid{display:grid;grid-template-columns:minmax(220px,.75fr) minmax(0,1.5fr);gap:14px;align-items:start}
+.lab-task h3{margin:12px 0 8px}.lab-task p{line-height:1.65}
+.terminal-window{overflow:hidden;border-radius:14px;border:1px solid #293647;background:#0c1118;color:#d7e2ef;min-height:420px;box-shadow:0 12px 35px rgba(0,0,0,.18)}
+.terminal-title{padding:12px 14px;background:#182230;color:#dce8f7;font-size:13px;border-bottom:1px solid #293647}
+.terminal-title span{float:right;color:#8ca3bd;font-size:10px;letter-spacing:1px}
+.terminal-output{height:330px;overflow:auto;padding:12px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.terminal-line{margin:0 0 8px}.terminal-prompt{color:#8fd7a5}.terminal-line pre{white-space:pre-wrap;margin:3px 0 0;color:#d7e2ef;font:inherit}
+.terminal-form{display:flex;gap:8px;align-items:center;padding:10px;border-top:1px solid #293647}
+.terminal-form span{white-space:nowrap;color:#8fd7a5;font:12px ui-monospace,monospace}
+.terminal-form input{min-width:0;flex:1;background:#141d29;border:1px solid #34465c;color:#fff;font:13px ui-monospace,monospace}
+.lab-success{margin:8px 0;color:#8fd7a5;font-weight:700}
+@media(max-width:720px){.lab-grid{grid-template-columns:1fr}.terminal-output{height:280px}.terminal-form{flex-wrap:wrap}.terminal-form input{min-width:100%;order:2}.terminal-form button{order:3}}
