@@ -1,0 +1,21 @@
+{
+  "source": "docs/sources/复习 2025计科.pdf",
+  "format": "pdf",
+  "units": [
+    {
+      "page": 1,
+      "text": "《Linux 操作系统与服务器运维》复习\n\n一、Linux 简介与系统安装\nLinux 操作系统环境搭建、VMware 的常用基本操作、vmtools 工具的安装\n\n二、Linux 操作基础、文件与目录操作\n1、Linux 系统目录结构\n2、常用的简单      Shell 命令\npwd、cd、ls、date、cal、who、wc、su、passwd、clear\n3、常用的目录操作命令\npwd、cd、ls、mkdir、rmdir\n4、常用的文件操作命令\ntouch、cp、mv、rm、cat、head、tail、more、less、file、find、grep、whereis、which\n5、重定向与管道命令\n>、>>、|\n6、帮助\nman、info、--help 选项\n7、文件的链接（ln）\n硬链接、软链接\n8、Linux 文本编辑器\n（1）文本编辑器\nnano、gedit、vi\n（2）vi 编辑器\n三种工作模式的切换\n\n三、账户与权限管理\n1、用户和组的配置文件\n用户的配置文件：/etc/passwd、/etc/shadow\n组的配置文件：/etc/group、/etc/gshadow\n2、用户和组的管理命令\n（1）用户的管理命令\nuseradd/adduser、passwd、userdel/deluser、usermod、chage\n（2）组的管理命令",
+      "extraction": "text"
+    },
+    {
+      "page": 2,
+      "text": "groupadd/addgroup、gpasswd、groupdel/delgroup、groupmod、newgrp\n（3）其他命令\nid、groups、last\n3、用户身份转换命令\nsu：切换用户\nsudo：管理员默认具有         sudo 权限，普通用户要具有sudo 权限需要设置/etc/sudoers，普通\n用户默认只在自己的权限范围内操作（用户的主目录），如果要操作权限范围以外的目录/文\n件，就需要加sudo。\n4、权限管理\n（1）文件的属主与属组的概念\n（2）权限管理命令\nchown：修改文件的属主（所有者）与属组\nchmod：修改文件的权限\n四、磁盘操作管理\n1、Linux 的文件系统简介\n2、磁盘分区\n硬盘分区、硬盘分区的文件名\n\n3、磁盘文件系统的挂载与卸载\n光盘、U 盘、硬盘\n4、常用的磁盘操作命令\nfdisk、mkfs、lsblk、df、du\n五、进程管理\n1、Linux 系统的运行级别：runlevel、init n\n2、进程管理以及相关的控制命令\nps、kill、进程的挂起与恢复、top、pstree、free\n3、进程的调度\nat、crontab\n六、软件安装与包管理\n1、压缩与解压缩\ngzip、bzip2、zip、tar\n2、apt 工具\n3、下载二进制包安装程序（.deb）",
+      "extraction": "text"
+    },
+    {
+      "page": 3,
+      "text": "七、Shell 程序设计\n1、shell 脚本的建立与执行\n2、shell 脚本变量的分类、变量的定义与使用、变量的数值运算\n3、数组\n4、shell 的输入输出：read、echo\n5、shell 的运算符和特殊字符\n6、程序控制结构语句\n（1）条件控制：test 命令、[ ]、(( ))\n（2）选择结构：if、case\n（3）循环结构：while、until、for、break、continue\n八、网络基本配置与服务器配置管理\n1、常用的网络配置文件\n2、网络管理器         NetworkManager：nmcli\n3、网络基本配置：临时配置                     ip 地址（ip addr）、永久配置                ip 地址（修改配置文件\n/etc/netplan/01-network-manager-all.yaml）\n4、SSH 远程登录：\n服务器端软件包openssh-server\nsystemctl status|start|restart|stop|enable ssh\n客户端远程连接服务器：图形界面、命令行方式。例：ssh lc@192.168.233.100\n5、samba 服务器的配置：安装                 Samba 服务器软件，创建共享目录，创建访问账号：添加\nSamba   用户，配置        Samba    服务的主配置文件/etc/samba/smb.conf，重新启动                        Samba   服\n务，在     客户端（可以是           windows 系统，Linux 系统等）访问               samba 共享资源",
+      "extraction": "text"
+    }
+  ]
+}
