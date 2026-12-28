@@ -229,3 +229,13 @@ textarea{width:100%;resize:vertical}
 .c-result{margin-top:10px;padding:11px 13px;border-radius:8px;background:var(--bg2);line-height:1.7;min-height:42px}
 .c-pass{color:var(--green)}.c-fail{color:var(--amber)}
 .c-disclaimer{margin:8px 0 0}
+
+
+/* Draft board and external real Linux workspace */
+.draft-board,.linux-lab-inline{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.draft-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.draft-head span,.draft-foot,.linux-lab-inline .c-disclaimer{font-size:12px;color:var(--muted)}
+.draft-editor{display:block;width:100%;min-height:160px;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.draft-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.linux-lab-inline p{font-size:13px;line-height:1.6}
+.linux-lab-inline .btn{display:inline-flex;text-decoration:none;align-items:center}
