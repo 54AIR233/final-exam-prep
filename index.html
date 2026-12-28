@@ -19,6 +19,7 @@
       <button data-view="cheat">速记卡</button>
       <button data-view="manage">题库 / AI 扩展</button>
       <button data-view="assessment">评测分析</button>
+      <button data-view="terminal">命令行实验室</button>
     </nav>
     <div class="top-stat" id="topStat"></div>
   </header>
@@ -122,6 +123,12 @@
       <div id="examArea"></div>
     </section>
 
+    <!-- ========== 命令行实验室 ========== -->
+    <section id="view-terminal" class="view">
+      <div class="section-head"><div><h2>Linux 命令行实验室</h2><p class="muted">安全的浏览器内虚拟环境：命令只作用于模拟文件系统，不会执行真实系统命令。</p></div></div>
+      <div id="terminalLab"></div>
+    </section>
+
     <!-- ========== 速记卡 ========== -->
     <section id="view-cheat" class="view">
       <div class="section-head">
@@ -167,6 +174,8 @@
 <script src="bank/linux.js"></script>
 <script src="bank/questions.js"></script>
 <script src="bank/addons/manifest.js"></script>
+<script src="learning.js"></script>
+<script src="terminal-lab.js"></script>
 <script src="app.js"></script>
 <script src="assessment.js"></script>
 </body>
