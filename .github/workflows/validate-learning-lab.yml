@@ -7,6 +7,9 @@ on:
       - "app.js"
       - "learning.js"
       - "terminal-lab.js"
+      - "c-lab.js"
+      - "bank/addons/*.js"
+      - "bank/addons/manifest.js"
       - "styles.css"
       - ".github/workflows/validate-learning-lab.yml"
   push:
@@ -36,9 +39,14 @@ jobs:
           node --check app.js
           node --check learning.js
           node --check terminal-lab.js
+          node --check c-lab.js
+          node --check bank/addons/c_practice.js
+          node --check bank/addons/manifest.js
       - name: Check required page wiring
         run: |
           grep -q 'id="view-terminal"' index.html
           grep -q 'src="learning.js"' index.html
           grep -q 'src="terminal-lab.js"' index.html
+          grep -q 'src="c-lab.js"' index.html
+          grep -q 'addons/c_practice.js' bank/addons/manifest.js
           grep -q 'StudyExtras.render' app.js
