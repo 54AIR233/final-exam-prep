@@ -57,6 +57,14 @@
       default:return "bash: "+name+": command not found in this training simulator. 输入 help 查看支持命令。";
     }
   }
+  function runCommand(raw){
+    const cmd=String(raw||"").trim();
+    if(!cmd)return "";
+    const result=execute(cmd);
+    history.push({cmd});
+    return result;
+  }
+  function getPrompt(){return "student@study-lab:"+cwd+"$";}
   function render(){
     const t=tasks[taskIndex];
     $("terminalLab").innerHTML='<div class="lab-grid"><div class="panel lab-task"><div class="chip">当前训练任务</div><h3>'+t.title+'</h3><p>'+t.desc+'</p><p class="muted">完成任务后会显示通过状态。遇到困难可以点提示。</p><button class="btn small ghost" id="labHint">给我提示</button><p id="labHintText" class="muted"></p><button class="btn small" id="labNext">下一任务</button><button class="btn small ghost" id="labReset">重置环境</button></div><div class="terminal-window"><div class="terminal-title">student@study-lab: '+esc(cwd)+' <span>SIMULATED SHELL</span></div><div id="terminalOutput" class="terminal-output" aria-live="polite"><div>Study Linux by doing. Type <b>help</b> to begin.</div></div><form id="terminalForm" class="terminal-form"><span>student@lab:$</span><input id="terminalInput" autocomplete="off" spellcheck="false" placeholder="输入命令，例如 ls -lah"><button class="btn small primary">执行</button></form></div></div>';
@@ -68,5 +76,5 @@
   let initialized=false;
   function ensure(){if(!initialized){initialized=true;render();}}
   document.addEventListener("DOMContentLoaded",ensure);
-  window.TerminalLab={render:render,ensure:ensure};
+  window.TerminalLab={render:render,ensure:ensure,runCommand:runCommand,getPrompt:getPrompt};
 })();
