@@ -3,5 +3,5 @@
    window.EXAM_BANK_ADDONS = window.EXAM_BANK_ADDONS || [];
    window.EXAM_BANK_ADDONS.push({ ...题目对象... });
 */
-window.EXAM_ADDON_FILES = ["addons/ds_foundation.js"];
+window.EXAM_ADDON_FILES = ["addons/ds_foundation.js", "addons/choice_core_2026.js"];
 
