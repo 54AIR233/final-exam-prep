@@ -10,10 +10,10 @@
   };
   let fs = clone(root), cwd="/home/student", history=[], taskIndex=0, completedTasks={};
   const tasks = [
-    {title:"任务 1：找出日志中的错误",desc:"在 /var/log/syslog 中搜索 error，忽略大小写并显示行号。",check:()=>history.some(x=>/grep\s+.*-i.*error.*\/var\/log\/syslog/i.test(x.cmd)),hint:"试试 grep -in 'error' /var/log/syslog"},
-    {title:"任务 2：创建备份目录并复制配置",desc:"创建 /tmp/backup，然后把 /opt/app/app.conf 复制进去。",check:()=>history.some(x=>/mkdir\s+(-p\s+)?\/tmp\/backup/.test(x.cmd))&&history.some(x=>/cp\s+.*\/opt\/app\/app\.conf\s+\/tmp\/backup/.test(x.cmd)),hint:"mkdir -p /tmp/backup；cp 源文件 目标目录"},
-    {title:"任务 3：查看磁盘和挂载信息",desc:"先用 lsblk 查看块设备，再查看已挂载文件系统容量。",check:c=>history.some(x=>x.cmd.trim()==="lsblk")&&history.some(x=>/^df\s+-h/.test(x.cmd.trim())),hint:"分别执行 lsblk 和 df -h"},
-    {title:"任务 4：查看服务状态",desc:"检查 nginx 服务状态，并查看 syslog 最后 3 行。",check:c=>history.some(x=>/systemctl\s+status\s+nginx/.test(x.cmd))&&history.some(x=>/tail\s+-n\s*3\s+\/var\/log\/syslog/.test(x.cmd)),hint:"systemctl status nginx；tail -n 3 /var/log/syslog"}
+    {title:"任务 1：找出日志中的错误",desc:"在 /var/log/syslog 中搜索 error，忽略大小写并显示行号。",check:()=>history.some(x=>/^\s*(sudo\s+)?grep\s+.*-i.*error.*\/var\/log\/syslog/i.test(x.cmd)),hint:"试试 grep -in 'error' /var/log/syslog"},
+    {title:"任务 2：创建备份目录并复制配置",desc:"创建 /tmp/backup，然后把 /opt/app/app.conf 复制进去。",check:()=>history.some(x=>/^\s*(sudo\s+)?mkdir\s+(-p\s+)?\/tmp\/backup/.test(x.cmd))&&history.some(x=>/^\s*(sudo\s+)?cp\s+.*\/opt\/app\/app\.conf\s+\/tmp\/backup/.test(x.cmd)),hint:"mkdir -p /tmp/backup；cp 源文件 目标目录"},
+    {title:"任务 3：查看磁盘和挂载信息",desc:"先用 lsblk 查看块设备，再查看已挂载文件系统容量。",check:()=>history.some(x=>/^\s*(sudo\s+)?lsblk\s*$/.test(x.cmd))&&history.some(x=>/^\s*(sudo\s+)?df\s+-h/.test(x.cmd)),hint:"分别执行 lsblk 和 df -h"},
+    {title:"任务 4：查看服务状态",desc:"检查 nginx 服务状态，并查看 syslog 最后 3 行。",check:()=>history.some(x=>/^\s*(sudo\s+)?systemctl\s+status\s+nginx/.test(x.cmd))&&history.some(x=>/^\s*(sudo\s+)?tail\s+-n\s*3\s+\/var\/log\/syslog/.test(x.cmd)),hint:"systemctl status nginx；tail -n 3 /var/log/syslog"}
   ];
   const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function clone(o){return JSON.parse(JSON.stringify(o));}
