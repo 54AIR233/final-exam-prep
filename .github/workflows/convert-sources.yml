@@ -1,0 +1,40 @@
+name: Convert study sources
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/assessment-and-source-conversion
+    paths:
+      - "docs/sources/**"
+      - "tools/convert_sources.py"
+      - ".github/workflows/convert-sources.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install parsers
+        run: python -m pip install pymupdf python-pptx python-docx beautifulsoup4 lxml
+      - name: Convert original files
+        run: python tools/convert_sources.py
+      - name: Commit Markdown and JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/converted
+          if git diff --cached --quiet; then
+            echo "No generated changes"
+          else
+            git commit -m "Generate searchable Markdown and JSON source copies"
+            git push
+          fi
