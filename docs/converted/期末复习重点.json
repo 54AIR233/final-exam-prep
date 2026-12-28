@@ -1,0 +1,189 @@
+{
+  "source": "docs/sources/期末复习重点.docx",
+  "format": "docx",
+  "units": [
+    {
+      "section": "document",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "期末复习重点",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "一、试卷结构",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "二、算答题重点考察知识点",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（1）时间复杂度",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（2）二叉树遍历",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（3）哈夫曼树",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（4）AOE网关键路径",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（5）哈希表",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "三、程序分析题重点考察算法",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（1）二叉排序树递归查找",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（2）折半查找",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（3）单链表逆置",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（4）顺序查找",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（5）二叉树层次遍历",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（6）简单选择排序",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "四、论述题重点考察知识模块",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（1）时间、空间复杂度；大O相较于精确次数的意义",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（2）顺序与链式存储的存取、增删、空间与适用场景",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（3）栈空栈满；循环队列与假溢出",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（4）树与二叉树的差异，转换的基本步骤；孩子兄弟表示法",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（5）邻接矩阵与邻接表；",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（6）DFS与BFS；",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（7）Prim与Kruskal",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（8）哈希表、开放定址与链地址、负载因子对效率的影响",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（9）二叉排序树",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（10）排序的时间复杂度、空间复杂度、稳定性三项指标",
+          "style": "Normal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "（11）AOE网概念；关键路径",
+          "style": "Normal"
+        },
+        {
+          "kind": "table",
+          "index": 1,
+          "rows": [
+            [
+              "大题",
+              "题量",
+              "分值",
+              "说明"
+            ],
+            [
+              "一、单选题",
+              "20小题",
+              "20分",
+              "每小题1分"
+            ],
+            [
+              "二、判断题",
+              "10小题",
+              "10分",
+              "每小题1分"
+            ],
+            [
+              "三、算答题",
+              "5小题",
+              "30分",
+              "每小题6分"
+            ],
+            [
+              "四、程序分析题",
+              "5空",
+              "20分",
+              "每空4分"
+            ],
+            [
+              "五、论述题",
+              "4小题",
+              "20分",
+              "每小题5分"
+            ]
+          ]
+        }
+      ],
+      "text": "期末复习重点\n\n一、试卷结构\n\n二、算答题重点考察知识点\n\n（1）时间复杂度\n\n（2）二叉树遍历\n\n（3）哈夫曼树\n\n（4）AOE网关键路径\n\n（5）哈希表\n\n三、程序分析题重点考察算法\n\n（1）二叉排序树递归查找\n\n（2）折半查找\n\n（3）单链表逆置\n\n（4）顺序查找\n\n（5）二叉树层次遍历\n\n（6）简单选择排序\n\n四、论述题重点考察知识模块\n\n（1）时间、空间复杂度；大O相较于精确次数的意义\n\n（2）顺序与链式存储的存取、增删、空间与适用场景\n\n（3）栈空栈满；循环队列与假溢出\n\n（4）树与二叉树的差异，转换的基本步骤；孩子兄弟表示法\n\n（5）邻接矩阵与邻接表；\n\n（6）DFS与BFS；\n\n（7）Prim与Kruskal\n\n（8）哈希表、开放定址与链地址、负载因子对效率的影响\n\n（9）二叉排序树\n\n（10）排序的时间复杂度、空间复杂度、稳定性三项指标\n\n（11）AOE网概念；关键路径\n\n| 大题 | 题量 | 分值 | 说明 |\n| 一、单选题 | 20小题 | 20分 | 每小题1分 |\n| 二、判断题 | 10小题 | 10分 | 每小题1分 |\n| 三、算答题 | 5小题 | 30分 | 每小题6分 |\n| 四、程序分析题 | 5空 | 20分 | 每空4分 |\n| 五、论述题 | 4小题 | 20分 | 每小题5分 |"
+    }
+  ]
+}

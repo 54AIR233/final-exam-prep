@@ -1,0 +1,1704 @@
+{
+  "source": "docs/sources/第九章_Linux网络基础与服务器运维基础_讲义 (1).html",
+  "format": "html",
+  "units": [
+    {
+      "section": "html",
+      "blocks": [
+        {
+          "kind": "h2",
+          "text": "📑 章节目录"
+        },
+        {
+          "kind": "li",
+          "text": "课前导读"
+        },
+        {
+          "kind": "li",
+          "text": "9.1 网络四要素"
+        },
+        {
+          "kind": "li",
+          "text": "9.1.1 IP地址与网段"
+        },
+        {
+          "kind": "li",
+          "text": "9.1.2 子网掩码与网络地址"
+        },
+        {
+          "kind": "li",
+          "text": "9.1.3 网关与路由"
+        },
+        {
+          "kind": "li",
+          "text": "9.1.4 DNS与两个解析文件"
+        },
+        {
+          "kind": "li",
+          "text": "9.1.5 虚拟机网络模式"
+        },
+        {
+          "kind": "li",
+          "text": "9.2 查看与测试命令"
+        },
+        {
+          "kind": "li",
+          "text": "案例1 摸清网络现状"
+        },
+        {
+          "kind": "li",
+          "text": "9.3 静态IP配置"
+        },
+        {
+          "kind": "li",
+          "text": "案例2 netplan 配置与排错"
+        },
+        {
+          "kind": "li",
+          "text": "9.4 服务管理 systemctl"
+        },
+        {
+          "kind": "li",
+          "text": "案例3 安装并管理 SSH"
+        },
+        {
+          "kind": "li",
+          "text": "9.5 SSH 远程登录"
+        },
+        {
+          "kind": "li",
+          "text": "案例4 首次密码登录"
+        },
+        {
+          "kind": "li",
+          "text": "案例5 密钥免密登录"
+        },
+        {
+          "kind": "li",
+          "text": "案例6 SSH 安全加固"
+        },
+        {
+          "kind": "li",
+          "text": "9.6 scp 文件传输"
+        },
+        {
+          "kind": "li",
+          "text": "案例7 两端互传文件"
+        },
+        {
+          "kind": "li",
+          "text": "9.7 Samba 文件共享"
+        },
+        {
+          "kind": "li",
+          "text": "案例8 配置部门共享盘"
+        },
+        {
+          "kind": "li",
+          "text": "案例9 Windows 访问"
+        },
+        {
+          "kind": "li",
+          "text": "9.8 FTP 与 vsftpd"
+        },
+        {
+          "kind": "li",
+          "text": "案例10 搭建文件服务器"
+        },
+        {
+          "kind": "li",
+          "text": "9.9 防火墙与端口"
+        },
+        {
+          "kind": "li",
+          "text": "9.10 日常巡检与定时任务"
+        },
+        {
+          "kind": "li",
+          "text": "案例11 巡检脚本与 crontab"
+        },
+        {
+          "kind": "li",
+          "text": "9.11 综合实训"
+        },
+        {
+          "kind": "li",
+          "text": "9.12 故障排查速查"
+        },
+        {
+          "kind": "li",
+          "text": "本章小结"
+        },
+        {
+          "kind": "li",
+          "text": "网络与运维真题对接"
+        },
+        {
+          "kind": "li",
+          "text": "课后练习"
+        },
+        {
+          "kind": "h1",
+          "text": "第九章 Linux网络基础与服务器运维基础"
+        },
+        {
+          "kind": "h2",
+          "text": "课前导读：运维工程师真正的“主战场”"
+        },
+        {
+          "kind": "p",
+          "text": "前面几章，我们都在本机上敲命令：切目录、改权限、看磁盘。但工作里的服务器并不在你桌上——它在机房的机柜里，或者在云上，离你可能有上千公里。"
+        },
+        {
+          "kind": "blockquote",
+          "text": "问题来了：\n既然摸不到那台机器，怎么给它配网络、装软件、改配置、传文件？"
+        },
+        {
+          "kind": "p",
+          "text": "问题来了：\n既然摸不到那台机器，怎么给它配网络、装软件、改配置、传文件？"
+        },
+        {
+          "kind": "p",
+          "text": "答案就是本章的四件事：\n配通网络 → 远程登录 → 传文件/共享文件 → 日常巡检\n。这四件事做顺了，你才算真的“会管服务器”，而不是“会用自己的电脑”。"
+        },
+        {
+          "kind": "h3",
+          "text": "本章学习地图"
+        },
+        {
+          "kind": "table",
+          "text": "| 模块 | 你要掌握的核心命令 | 对应的工作场景 |\n| 网络基础 | ip addr 、 ip route 、 ping 、 nslookup | 新服务器上架，先搞清楚它现在在哪个网段、能不能出网 |\n| 静态IP配置 | netplan apply + YAML 配置 | 服务器必须固定地址，别人才能稳定找到它 |\n| 服务管理 | systemctl start/enable/status | 装完软件要启服务、设开机自启、查是否正常 |\n| 远程登录 | ssh 、 ssh-keygen 、 ssh-copy-id | 坐在工位上管理机房服务器，且要安全 |\n| 文件传输 | scp 、Samba、vsftpd | 传配置文件、给 Windows 同事开共享盘 |\n| 日常运维 | ss 、 ufw 、 crontab | 看端口、放行端口、定时备份与巡检 |"
+        },
+        {
+          "kind": "h3",
+          "text": "实验环境"
+        },
+        {
+          "kind": "p",
+          "text": "本章所有案例都在下面的环境里完成：一台 VMware 虚拟机上装 Ubuntu 作\n服务器\n，宿主机 Windows 作\n管理终端\n。虚拟机的网卡走 VMware 的 NAT 模式（VMnet8），宿主机上这块 VMnet8 网卡的地址是\n192.168.106.1/24\n，虚拟机\nens33\n拿到的地址是\n192.168.106.128/24\n，两者在同一网段，所以 Windows 直接就能连上虚拟机。\n服务器是被连接的一方，管理终端是发起连接的一方\n，这个角色别搞反。"
+        },
+        {
+          "kind": "p",
+          "text": "🔎 先记住这三个数字：\n服务器地址\n192.168.106.128\n，网关\n192.168.106.2\n，SSH 端口\n22\n（案例 6 会把“改端口”的坑讲清楚，实操仍用 22）。本章案例一路沿用这套地址，你照着敲不会对不上。"
+        },
+        {
+          "kind": "h2",
+          "text": "9.1 网络四要素：IP、掩码、网关、DNS"
+        },
+        {
+          "kind": "p",
+          "text": "配网络这件事，说到底就是把四个值填对。四个值错一个，网络就不通，而且症状各不相同——所以先弄懂它们各管什么。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.1.1 IP地址与网段\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "IP 地址是设备在网络中的“门牌号”，格式是四段数字：\n192.168.106.128\n，每段 0～255。地址分两类："
+        },
+        {
+          "kind": "li",
+          "text": "私有地址（内网）\n：\n192.168.x.x\n、\n10.x.x.x\n、\n172.16～31.x.x\n。局域网内部使用，本章实验就在这个范围。"
+        },
+        {
+          "kind": "li",
+          "text": "公网地址\n：全球唯一，能直接被互联网访问。"
+        },
+        {
+          "kind": "p",
+          "text": "同一网段内的机器可以直接通信；跨网段就必须经过网关。判断“是不是同一网段”，靠的就是下一小节的子网掩码。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.1.2 子网掩码与网络地址\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "IP 地址 =\n网络位\n（哪个网段）+\n主机位\n（网段里的第几台）。子网掩码就是一把“尺子”，用来量出前多少位是网络位。"
+        },
+        {
+          "kind": "p",
+          "text": "常见的写法有两个，说的是同一件事：\n192.168.106.128/24\n等价于掩码\n255.255.255.0\n。这里的\n/24\n表示前 24 位是网络位，也就是“前三段固定，最后一段是主机号”。"
+        },
+        {
+          "kind": "h4",
+          "text": "会算这三个值，考试和干活都够用"
+        },
+        {
+          "kind": "li",
+          "text": "网络地址\n：主机位全部置 0 → 代表整个网段"
+        },
+        {
+          "kind": "li",
+          "text": "广播地址\n：主机位全部置 1 → 网段内群发用，不能分配给机器"
+        },
+        {
+          "kind": "li",
+          "text": "可用主机数\n：2\n主机位数\n− 2（扣掉网络地址和广播地址）"
+        },
+        {
+          "kind": "table",
+          "text": "| 给定地址 | 网络地址 | 广播地址 | 可用主机范围 | 可用主机数 |\n| 192.168.106.128/24 | 192.168.106.0 | 192.168.106.255 | 192.168.106.1 ～ 192.168.106.254 | 254 |\n| 190.233.28.10/16 | 190.233.0.0 | 190.233.255.255 | 190.233.0.1 ～ 190.233.255.254 | 65534 |\n| 192.168.10.20/24 | 192.168.10.0 | 192.168.10.255 | 192.168.10.1 ～ 192.168.10.254 | 254 |"
+        },
+        {
+          "kind": "p",
+          "text": "算法就一句话：/24 就是“前三段不动，最后一段清零”；/16 就是“前两段不动，后两段清零”。"
+        },
+        {
+          "kind": "p",
+          "text": "🔔 顺手判断两个地址是否同网段：\n192.168.106.128\n与\n192.168.106.200\n前 24 位相同 → 同网段，可直接通信；\n192.168.106.128\n与\n192.168.2.100\n第三段就不同了 → 跨网段，必须走网关。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.1.3 网关与路由\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "网关（Gateway）是本网段的“出口”，通常是路由器的地址，比如\n192.168.106.2\n。要去别的网段（包括上互联网），数据必须先交给网关转发。"
+        },
+        {
+          "kind": "p",
+          "text": "本机怎么知道该把包发给谁？靠\n路由表\n。表里有一行\ndefault via 192.168.106.2\n，意思是“凡是不知道怎么走的目的地，统统交给 192.168.106.2”。所以："
+        },
+        {
+          "kind": "li",
+          "text": "网关填错 → 能 ping 通同网段的同事，但上不了网"
+        },
+        {
+          "kind": "li",
+          "text": "网关不填 → 只有本机网段能用，等于“局域网孤岛”"
+        },
+        {
+          "kind": "h3",
+          "text": "9.1.4 DNS 与两个解析文件\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "DNS（域名系统）负责把\nwww.baidu.com\n这样的域名翻译成 IP。没有它，你只能记 IP 上网。"
+        },
+        {
+          "kind": "p",
+          "text": "Linux 上要认识两个文件，它们决定了“域名怎么被翻译”："
+        },
+        {
+          "kind": "table",
+          "text": "| 文件 | 作用 | 怎么理解 |\n| /etc/hosts | 本机静态的“主机名 ↔ IP”对照表，逐行写着映射关系 | 相当于你随手记的小本子，优先级 最高 ，先查它 |\n| /etc/resolv.conf | 指定用哪台 DNS 服务器（ nameserver 那几行） | 相当于“114 查号台”的电话号码 |"
+        },
+        {
+          "kind": "p",
+          "text": "所以一次域名访问的顺序是：\n先查 /etc/hosts → 没找到再问 /etc/resolv.conf 里的 DNS 服务器\n。"
+        },
+        {
+          "kind": "p",
+          "text": "📌 排错价值：\n如果\nping 110.242.68.3\n通、但\nping www.baidu.com\n不通，几乎可以断定\nDNS 配置出了问题\n（resolv.conf 里没有可用的 nameserver）。这个判断方法请务必记住。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.1.5 虚拟机的三种网络模式\n了解"
+        },
+        {
+          "kind": "p",
+          "text": "做实验绕不开 VMware 的网络模式，认不清模式，就会出现“虚拟机明明配了 IP，宿主机却连不上”的怪事。"
+        },
+        {
+          "kind": "table",
+          "text": "| 模式 | 数据怎么走 | 特点与适用 |\n| 桥接模式 | 虚拟机直接接入宿主机所在的局域网，像是局域网里的另一台机器 | 与宿主机 同网段 ，可与局域网其他主机直接通信；需要占用一个局域网 IP |\n| NAT 模式 | 借助宿主机做地址转换后共享上网 | 虚拟机可上网，宿主机也能连虚拟机；但外部主机一般访问不到虚拟机 |\n| 仅主机模式 | 只与宿主机内部通信 | 最封闭、最安全，适合纯实验，不能上外网 |"
+        },
+        {
+          "kind": "p",
+          "text": "本章实验用\nNAT 模式\n：宿主机上装出来的 VMnet8 网卡是\n192.168.106.1\n，NAT 网关是\n192.168.106.2\n，虚拟机\nens33\n得到\n192.168.106.128\n，三者同处\n192.168.106.0/24\n。"
+        },
+        {
+          "kind": "h2",
+          "text": "9.2 网络查看与连通性测试\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "接手一台服务器，第一件事不是改配置，而是\n先看清楚现状\n：有几块网卡、地址是多少、网关指向哪、能不能出网。这一节五个命令，就是你的“听诊器”。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.2.1 ip addr：看网卡和地址"
+        },
+        {
+          "kind": "pre",
+          "text": "ip addr\n# 列出所有网卡及其地址\nip addr show ens33\n# 只看某一块网卡"
+        },
+        {
+          "kind": "p",
+          "text": "输出里只要盯住三样东西：网卡名、\ninet\n后面那串 IPv4 地址、地址末尾的\n/24\n。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.2.2 ip route：看路由表与默认网关"
+        },
+        {
+          "kind": "pre",
+          "text": "ip route"
+        },
+        {
+          "kind": "p",
+          "text": "default via 192.168.106.2\n这一行就是默认网关；再看\n192.168.106.0/24 ... src 192.168.106.128\n，说明本机属于这个网段。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.2.3 ping：测通不通"
+        },
+        {
+          "kind": "pre",
+          "text": "ping -c 4 192.168.106.2\n# 只发 4 个包就停（不加 -c 会一直 ping，按 Ctrl+C 停）"
+        },
+        {
+          "kind": "p",
+          "text": "通：看到\n64 bytes from ...\n和\ntime=xx ms\n；不通：\nDestination Host Unreachable\n或\nRequest timeout\n。\ntime 数值越小越快。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.2.4 nslookup：测域名解析"
+        },
+        {
+          "kind": "pre",
+          "text": "nslookup www.baidu.com"
+        },
+        {
+          "kind": "p",
+          "text": "输出里的\nServer\n是你实际使用的 DNS 服务器，\nAddress\n是解析出来的 IP。能解析 → DNS 正常。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.2.5 ss：看谁在监听端口\n重点"
+        },
+        {
+          "kind": "pre",
+          "text": "ss -tlnp\n# t=TCP l=监听 n=端口用数字显示 p=显示进程\nss -tlnp | grep :22\n# 只看 22 端口有没有被监听"
+        },
+        {
+          "kind": "p",
+          "text": "“服务装好了、启动了”，最终都体现在\n有没有进程在监听某个端口\n上。这条命令在排错时比翻配置文件快得多（旧资料里的\nnetstat -tlnp\n作用相同）。"
+        },
+        {
+          "kind": "h4",
+          "text": "场景"
+        },
+        {
+          "kind": "p",
+          "text": "同事交接给你一台 Ubuntu 服务器，只说了句“能用”。你要在动手改配置之前，先确认它现在的网络状态，避免改错方向。"
+        },
+        {
+          "kind": "h4",
+          "text": "任务"
+        },
+        {
+          "kind": "li",
+          "text": "确认网卡名与当前 IP 地址、网段"
+        },
+        {
+          "kind": "li",
+          "text": "确认默认网关指向哪里"
+        },
+        {
+          "kind": "li",
+          "text": "确认能否通网关、能否上外网、DNS 是否正常"
+        },
+        {
+          "kind": "li",
+          "text": "确认本机主机名与 IP 的对应关系是否正确"
+        },
+        {
+          "kind": "h4",
+          "text": "第 1 步：看网卡与地址、看路由"
+        },
+        {
+          "kind": "pre",
+          "text": "ip addr\nip route"
+        },
+        {
+          "kind": "p",
+          "text": "读输出：\nlo\n是回环网卡（固定 127.0.0.1，自己找自己用）；\nens33\n才是真正的网卡。\n192.168.106.128/24\n说明它属于 192.168.106.0 网段；\ndynamic\n表示这是 DHCP 自动分配的地址，\n重启可能变\n——这正是后面要改成静态 IP 的原因。"
+        },
+        {
+          "kind": "h4",
+          "text": "第 2 步：测连通性（由近及远）"
+        },
+        {
+          "kind": "pre",
+          "text": "ping -c 4 192.168.106.2\n# 先 ping 网关\nping -c 4 www.baidu.com\n# 再 ping 域名（同时验证 DNS）\nnslookup www.baidu.com\n# 单独确认域名解析"
+        },
+        {
+          "kind": "p",
+          "text": "结论：\n网关通（说明本机到出口没问题）、域名能 ping 通（说明外网与 DNS 都正常）。如果这里 ping 域名失败，就要按“先 IP 后域名”的顺序继续查下去（方法见 9.12）。"
+        },
+        {
+          "kind": "h4",
+          "text": "第 3 步：核对 hosts 文件、DNS 配置与监听端口"
+        },
+        {
+          "kind": "pre",
+          "text": "cat /etc/hosts\ncat /etc/resolv.conf"
+        },
+        {
+          "kind": "p",
+          "text": "读输出："
+        },
+        {
+          "kind": "li",
+          "text": "127.0.1.1 ubuntu\n：安装时自动写入的“本机名 → 本地地址”映射，用主机名访问本机就走它"
+        },
+        {
+          "kind": "li",
+          "text": "需要“按 IP 反查主机名”时，可以自己再追加一行\n192.168.106.128 ubuntu\n（本机默认没有这一行）。\n/etc/hosts\n的优先级\n高于\nDNS，内网几台机器互访时最省事"
+        },
+        {
+          "kind": "li",
+          "text": "nameserver 127.0.0.53\n：这不是把 DNS 写死在 53 端口，而是\nsystemd-resolved\n在本机开的存根转发器；真正的上游 DNS 要用\nresolvectl status\n才看得到"
+        },
+        {
+          "kind": "li",
+          "text": "端口监听另外用\nss -tlnp\n查（命令见 9.2.5）：装好 SSH 之后看到\n0.0.0.0:22\n且进程是\nsshd\n，就说明远程登录通道开着（对应案例 3）"
+        },
+        {
+          "kind": "p",
+          "text": "📌 这套“四看”流程请背下来：\n看地址（ip addr）→ 看网关（ip route）→ 测三层连通（ping 网关/外网）→ 测域名与端口（nslookup、ss）。任何一台新服务器，都先走这一遍。"
+        },
+        {
+          "kind": "h2",
+          "text": "9.3 配置静态IP\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "服务器必须有一个\n固定不变\n的地址。原因很实际：同事的连写脚本、监控系统、防火墙规则里写的都是这个 IP，一旦重启换了地址，所有调用全部失效。所以服务器一律配静态 IP。"
+        },
+        {
+          "kind": "table",
+          "text": "| 方式 | 地址来源 | 特点 |\n| DHCP（动态） | 由网关/路由器自动分配 | 省事，但地址会变，适合个人电脑、临时实验 |\n| 静态（手动） | 自己写死 | 永久不变，适合服务器 |"
+        },
+        {
+          "kind": "h3",
+          "text": "9.3.1 图形界面配置\n了解"
+        },
+        {
+          "kind": "p",
+          "text": "桌面版 Ubuntu 可以点几下就配好，适合快速验证；服务器版没有桌面，只能改配置文件，所以真正要掌握的是下一小节的 netplan。"
+        },
+        {
+          "kind": "li",
+          "text": "右上角网络图标 → “有线设置” → 齿轮图标"
+        },
+        {
+          "kind": "li",
+          "text": "进入 “IPv4” 标签，把“自动(DHCP)”改为“手动”"
+        },
+        {
+          "kind": "li",
+          "text": "填写地址\n192.168.106.128\n、掩码\n255.255.255.0\n（或 /24）、网关\n192.168.106.2\n、DNS\n223.5.5.5"
+        },
+        {
+          "kind": "li",
+          "text": "点“应用”，关闭再打开网络开关使其生效，用\nip addr\n复核"
+        },
+        {
+          "kind": "h3",
+          "text": "9.3.2 netplan：Ubuntu 的网络配置入口\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "Ubuntu 从 18.04 起用\nnetplan\n管理网络：配置文件都放在\n/etc/netplan/\n目录下，格式是 YAML。文件名没有强制规定，常见的三种：\n00-installer-config.yaml\n（手动安装的系统）、\n01-network-manager-all.yaml\n（桌面版）、\n50-cloud-init.yaml\n（cloud 镜像 / VMware 导入的镜像，本章实验机就是它）。所以\n动手前一律先\nls /etc/netplan/\n把真实文件名看清\n，别照着别人的资料硬套。"
+        },
+        {
+          "kind": "p",
+          "text": "📌 记住这个路径：\n配置文件在\n/etc/netplan/\n，不是\n/etc/network/interfaces\n（那是 Ubuntu 17.10 之前的老写法），也不是\n/etc/sysconfig/network-scripts/\n（那是 RHEL/CentOS 系的路径）。这三条路径经常被拿来出选择题。"
+        },
+        {
+          "kind": "h4",
+          "text": "YAML 的三条硬规则（错一条就报错）"
+        },
+        {
+          "kind": "li",
+          "text": "只能用空格缩进，不能用 Tab\n（这是最高频的错误）"
+        },
+        {
+          "kind": "li",
+          "text": "同一层级左对齐，子项比父项多缩进 2 个空格"
+        },
+        {
+          "kind": "li",
+          "text": "冒号后面如果有值，必须跟一个空格；列表项以\n-\n（减号+空格）开头"
+        },
+        {
+          "kind": "pre",
+          "text": "network:\n  version: 2\n  ethernets:\n    ens33:\n      dhcp4: no\n      addresses:\n        - 192.168.106.128/24\n      routes:\n        - to: default\n          via: 192.168.106.2\n      nameservers:\n        addresses: [223.5.5.5, 8.8.8.8]"
+        },
+        {
+          "kind": "table",
+          "text": "| 配置项 | 含义 |\n| version: 2 | netplan 配置版本，固定写 2 |\n| ethernets: → ens33: | 要配置的网卡名， 必须和 ip addr 里看到的一致 |\n| dhcp4: no | 关闭 IPv4 的自动获取，改为手动配置 |\n| addresses: - 192.168.106.128/24 | 静态地址 + 掩码位数 |\n| routes: - to: default, via: 192.168.106.2 | 默认路由，即网关地址 |\n| nameservers: addresses | DNS 服务器列表，可写多个，逗号分隔 |"
+        },
+        {
+          "kind": "h3",
+          "text": "9.3.3 配置四步法"
+        },
+        {
+          "kind": "li",
+          "text": "查看并确认网卡名：\nip addr"
+        },
+        {
+          "kind": "li",
+          "text": "备份原文件：\nsudo cp 原文件 原文件.bak\n（养习惯，改坏了能立刻还原）"
+        },
+        {
+          "kind": "li",
+          "text": "编辑配置：\nsudo vim /etc/netplan/<上一步看到的文件名>.yaml"
+        },
+        {
+          "kind": "li",
+          "text": "应用并验证：\nsudo netplan try\n（确认后生效，或\nsudo netplan apply\n）→\nip addr\n→\nping -c 4 网关"
+        },
+        {
+          "kind": "p",
+          "text": "🔔 断网自救的两种办法："
+        },
+        {
+          "kind": "p",
+          "text": "1）应用前先用\nsudo netplan try\n：它会先试运行，120 秒内你不按回车确认就\n自动回滚\n，非常适合远程改网络。"
+        },
+        {
+          "kind": "p",
+          "text": "2）如果已经\napply\n完彻底断网：回到 VMware 控制台（本机窗口）登录，用\nsudo netplan apply\n改回原配置，或直接从\n.bak\n还原后重新 apply。所以第 2 步的备份一定不能省。"
+        },
+        {
+          "kind": "h4",
+          "text": "场景"
+        },
+        {
+          "kind": "p",
+          "text": "这台机器现在用 DHCP，地址是\n192.168.106.128\n但重启后可能变。要求改成\n永久固定\n：地址\n192.168.106.128/24\n、网关\n192.168.106.2\n、DNS\n223.5.5.5\n和\n8.8.8.8\n。"
+        },
+        {
+          "kind": "h4",
+          "text": "第 1 步：先看清文件名、备份，再看原内容"
+        },
+        {
+          "kind": "pre",
+          "text": "ls -l /etc/netplan/\n# 先看清真实文件名\nsudo cp /etc/netplan/50-cloud-init.yaml /tmp/netplan-good.yaml\nsudo cat /etc/netplan/50-cloud-init.yaml"
+        },
+        {
+          "kind": "p",
+          "text": "为什么要先 ls：\nnetplan 的文件名不固定——手动安装的系统是\n00-installer-config.yaml\n，桌面版是\n01-network-manager-all.yaml\n，cloud 镜像（本章这台）是\n50-cloud-init.yaml\n。照抄资料里的名字，\ncp\n和\ncat\n都会报“没有那个文件或目录”，\n命令没错，错的是文件名\n。"
+        },
+        {
+          "kind": "p",
+          "text": "原文件里只有一行有效配置：\n这份文件里写的是\ndhcp4: true\n，也就是“地址自动获取”。要固定地址就得把它改成\ndhcp4: no\n，再补上\naddresses\n、\nroutes\n、\nnameservers\n三块；\naddresses\n和\nroutes\n下面都是列表，列表项必须用\n-\n开头并再缩进一级。"
+        },
+        {
+          "kind": "p",
+          "text": "cloud-init 的注释要会读：\n文件头写着“改动在实例重建后会丢失”。实验机上照常改也能生效；正式云主机应先写一个\n/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg\n（内容\nnetwork: {config: disabled}\n）让 cloud-init 不再接管网络，再自建 netplan 文件。"
+        },
+        {
+          "kind": "h4",
+          "text": "第 2 步：改配置 → apply → 复核"
+        },
+        {
+          "kind": "pre",
+          "text": "sudo nano /etc/netplan/50-cloud-init.yaml\n# dhcp4 改成 false，补 addresses/routes/nameservers\nsudo netplan try\n# 120 秒内按回车确认；不确认就自动回滚\nip addr show ens33\n# 复核：dynamic 应当消失\nping -c 4 www.baidu.com"
+        },
+        {
+          "kind": "p",
+          "text": "两个容易忽略的点：\n① YAML\n只能用空格缩进\n，手滑敲了 Tab 会报\nfound character that cannot start any token\n，整份配置不生效；②\nnetplan try\n与\napply\n都几乎不打印任何东西，\n没有输出不等于改成功\n，判断只有一个依据——\nip addr\n里那条\ninet\n后面还有没有\ndynamic\n，有就说明地址仍是 DHCP 租来的。"
+        },
+        {
+          "kind": "p",
+          "text": "成功的标志全在这一张图里：\ninet 192.168.106.128/24 ... scope global ens33\n后面\n不再有\ndynamic\n，\nvalid_lft\n从“还剩多少秒”变成\nforever\n——地址已经由配置文件写死，重启也不会变。再\nping\n通域名，说明网关与 DNS 一并生效（图中解析到\n183.240.99.224\n，是百度当前的 CDN 节点地址，换个网络就会变，属正常）。"
+        },
+        {
+          "kind": "p",
+          "text": "那 DNS 换成了 223.5.5.5 吗？\n/etc/resolv.conf\n里仍然只有\n127.0.0.53\n的存根（见 9.1.4），别在这里找答案；用\nresolvectl status\n看\nDNS Servers\n那几行，才会显示 netplan 里写的地址。"
+        },
+        {
+          "kind": "p",
+          "text": "⚠️ 三个把网络改“死”的典型错误："
+        },
+        {
+          "kind": "li",
+          "text": "网卡名写错\n（例如写了 eth0，实际是 ens33）→ apply 不报错但配置不生效"
+        },
+        {
+          "kind": "li",
+          "text": "IP 与网关不在同一网段\n（地址 192.168.106.128 却写网关 192.168.10.1）→ 网关不可达"
+        },
+        {
+          "kind": "li",
+          "text": "地址被别的机器占用\n→ 时通时不通、频繁掉线。配之前先\nping\n一下目标地址，没人应答再用"
+        },
+        {
+          "kind": "h2",
+          "text": "9.4 服务管理：systemctl\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "服务器上装的服务（SSH、Samba、vsftpd、Apache……）都有一个共同点：它们是\n在后台长期运行的进程\n，术语叫“守护进程”。Ubuntu 用\nsystemd\n统一管理它们，操作入口就是\nsystemctl\n。"
+        },
+        {
+          "kind": "p",
+          "text": "为什么要统一管理？因为运维真正要回答的只有三个问题：\n它现在开着吗？它开机自己起吗？它刚才是不是重启过？"
+        },
+        {
+          "kind": "h3",
+          "text": "9.4.1 六个必须会的动作"
+        },
+        {
+          "kind": "table",
+          "text": "| 命令 | 作用 | 什么时候用 |\n| sudo systemctl start 服务名 | 立刻启动 | 装完软件、要它马上跑起来 |\n| sudo systemctl stop 服务名 | 立刻停止 | 临时维护、排查冲突 |\n| sudo systemctl restart 服务名 | 重启（先停再起） | 改完配置文件后让新配置生效 |\n| systemctl status 服务名 | 查看状态、最近日志 | 服务“不通”时第一个要看的东西 |\n| sudo systemctl enable 服务名 | 设置开机自启 | 服务器重启后服务要自动起来 |\n| sudo systemctl disable 服务名 | 取消开机自启 | 不用的服务别占资源 |"
+        },
+        {
+          "kind": "h4",
+          "text": "start 和 enable 的区别（最容易混淆）"
+        },
+        {
+          "kind": "p",
+          "text": "start\n是\n现在\n启动这个服务，重启机器后不一定还开；\nenable\n是把这个服务登记为\n开机自动启动\n，但不会立刻启动它。"
+        },
+        {
+          "kind": "p",
+          "text": "打个比方：\nstart\n是“现在把灯打开”，\nenable\n是“设置每天晚上 6 点自动开灯”。服务器上线的标准做法是\n两个都做\n：\nenable\n保证重启后能自愈，\nstart\n（或\nrestart\n）保证现在就在跑。"
+        },
+        {
+          "kind": "h4",
+          "text": "状态输出怎么读"
+        },
+        {
+          "kind": "p",
+          "text": "systemctl status\n的输出只要看两行："
+        },
+        {
+          "kind": "li",
+          "text": "Loaded: ... enabled\n：是否开机自启（enabled / disabled）"
+        },
+        {
+          "kind": "li",
+          "text": "Active: active (running)\n：当前是否在运行（running 正常；inactive 表示停着；failed 表示启动失败）"
+        },
+        {
+          "kind": "p",
+          "text": "脚本里判断状态，用更“干净”的两个命令：\nsystemctl is-active 服务名\n（输出 active/inactive）、\nsystemctl is-enabled 服务名\n（输出 enabled/disabled）。"
+        },
+        {
+          "kind": "p",
+          "text": "📌 服务名的小坑：\n服务名通常是软件名，但不总是。SSH 是\nssh\n，Samba 是\nsmbd\n，FTP 是\nvsftpd\n，Apache 是\napache2\n。不确定就用\nsystemctl list-units --type=service | grep 关键字\n找一下。"
+        },
+        {
+          "kind": "h4",
+          "text": "场景"
+        },
+        {
+          "kind": "p",
+          "text": "刚装好的 Ubuntu 在安装时没有勾选 OpenSSH 服务，现在需要远程管理，必须把服务端补上。"
+        },
+        {
+          "kind": "h4",
+          "text": "操作"
+        },
+        {
+          "kind": "pre",
+          "text": "# 1. 安装服务端（客户端 openssh-client 桌面版默认已有）\nsudo apt install -y openssh-server\n# 2. 查看状态\nsudo systemctl status ssh\n# 3. 设置开机自启\nsudo systemctl enable ssh\n# 4. 确认端口真的在监听\nsudo ss -tlnp | grep :22"
+        },
+        {
+          "kind": "h4",
+          "text": "读输出"
+        },
+        {
+          "kind": "li",
+          "text": "Loaded: loaded (...; disabled; preset: enabled)\n：包已经装好、软件自带的“推荐值”是启用，但\n当前是\ndisabled\n——也就是还没设开机自启，必须再执行\nsudo systemctl enable ssh\n。这一行最容易看错，别把 preset 当成已启用"
+        },
+        {
+          "kind": "li",
+          "text": "Active: active (running) since ...\n：现在正在运行，后面是启动时间"
+        },
+        {
+          "kind": "li",
+          "text": "下面日志两行\nServer listening on 0.0.0.0 port 22.\n与\non :: port 22.\n：同时监听 IPv4 与 IPv6 的\n所有网卡\n；只监听 127.0.0.1 的话就只有本机能连"
+        },
+        {
+          "kind": "li",
+          "text": "Accepted password for fht from 192.168.106.1 ...\n：一条真实的登录成功记录。客户端显示成 192.168.106.1，是因为 VMware NAT 模式下\nWindows 宿主就是这台虚拟机的网关"
+        },
+        {
+          "kind": "li",
+          "text": "ss -tlnp\n两行\n0.0.0.0:22\n、\n[::]:22\n，进程是\nsshd\n（pid 7310）：与日志相互印证，端口确实在监听、远程通道是通的"
+        },
+        {
+          "kind": "p",
+          "text": "📌 三条命令直接背下来（简答题的原题结构）：\n安装\nsudo apt install openssh-server\n→ 开机自启\nsudo systemctl enable ssh\n→ 查看状态\nsudo systemctl status ssh\n。换成 Samba、vsftpd 只是把服务名换掉。"
+        },
+        {
+          "kind": "h2",
+          "text": "9.5 SSH 远程登录\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "SSH（Secure Shell）是\n加密的远程登录协议\n，默认端口\n22\n。登录上去以后，你在自己键盘上敲的每条命令，都在服务器上执行，就像坐在它面前一样。"
+        },
+        {
+          "kind": "p",
+          "text": "为什么不用老式的 Telnet？因为 Telnet 是\n明文传输\n：你输入的账号密码、执行的命令，在网络上都是“裸奔”的，同一网段的人抓包就能看到。SSH 全程加密，抓到也只是一串乱码。所以现在远程管理一律用 SSH。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.5.1 客户端与基本用法"
+        },
+        {
+          "kind": "p",
+          "text": "Windows 10 以后自带 OpenSSH 客户端，打开 PowerShell 就能直接\nssh\n，不必额外装软件。图形化工具如 PuTTY、MobaXterm、Xshell 只是把同样的连接做成了窗口\n了解\n。"
+        },
+        {
+          "kind": "pre",
+          "text": "ssh 用户名@服务器IP\n# 默认 22 端口\nssh -p 2222 用户名@服务器IP\n# 服务器改过端口时，用 -p 指定\nssh 用户名@服务器IP \"命令\"\n# 不登录，只远程执行一条命令"
+        },
+        {
+          "kind": "h4",
+          "text": "场景"
+        },
+        {
+          "kind": "p",
+          "text": "服务器地址\n192.168.106.128\n，账号\nfht\n，密码已经设置好。你在 Windows 上第一次连它。"
+        },
+        {
+          "kind": "h4",
+          "text": "操作"
+        },
+        {
+          "kind": "pre",
+          "text": "# 在 Windows 的 PowerShell 中执行\nssh fht@192.168.106.128"
+        },
+        {
+          "kind": "h4",
+          "text": "三个关键点"
+        },
+        {
+          "kind": "li",
+          "text": "第一次的“指纹确认”\n：SSH 会问你\nAre you sure you want to continue connecting (yes/no)?\n，输入\nyes\n（不能只打 y）。之后服务器的指纹会存进本机的\n~/.ssh/known_hosts\n。"
+        },
+        {
+          "kind": "li",
+          "text": "为什么要存指纹\n：下次再连时对比指纹是否变化——如果变了，说明对方可能被替换了（中间人攻击），SSH 会直接报警拒绝连接。所以\n服务器重装系统后连不上\n是正常现象，删掉 known_hosts 里那一行即可。"
+        },
+        {
+          "kind": "li",
+          "text": "登录后提示符变了\n：从本机的\nPS C:\\WINDOWS\\System32>\n变成了\nfht@ubuntu:~$\n，说明你现在敲的命令已经在服务器上执行。\nhostname\n、\nwhoami\n可以验证自己到底在哪台机器上——\n这一点很实用，别在错误的机器上敲\nrm\n。"
+        },
+        {
+          "kind": "p",
+          "text": "退出连接用\nexit\n，会显示\nConnection to 192.168.106.128 closed."
+        },
+        {
+          "kind": "h3",
+          "text": "9.5.2 密钥登录：比密码更安全、更省事\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "密码登录有两个毛病：\n会被暴力猜解\n（公网服务器一天能被撞几千次），\n每次都要输入\n（脚本自动化时没法交互）。密钥登录把这两件事一起解决了。"
+        },
+        {
+          "kind": "p",
+          "text": "原理是\n一对钥匙\n："
+        },
+        {
+          "kind": "li",
+          "text": "公钥\n（\nid_rsa.pub\n）：相当于“锁”，可以公开，放到服务器上"
+        },
+        {
+          "kind": "li",
+          "text": "私钥\n（\nid_rsa\n）：相当于“钥匙”，只在自己手里，\n绝不外传"
+        },
+        {
+          "kind": "p",
+          "text": "登录时服务器用公钥出一道只有对应私钥能解的题，解开了就放行。这样密码就不需要出现在网络上了。"
+        },
+        {
+          "kind": "p",
+          "text": "🔔 三个文件名别搞混（选择题常考）："
+        },
+        {
+          "kind": "p",
+          "text": "~/.ssh/authorized_keys\n（\n服务器\n上）：存放允许登录的公钥，\n客户端的公钥要放到这里\n。\n~/.ssh/id_rsa\n（\n客户端\n上）：自己的私钥。\n~/.ssh/known_hosts\n（客户端上）：记录连过的\n服务器\n指纹，防冒充。"
+        },
+        {
+          "kind": "h4",
+          "text": "第 1 步：在客户端生成密钥对"
+        },
+        {
+          "kind": "pre",
+          "text": "ssh-keygen -t rsa\n# 连按 3 次回车：存哪、空密码短语、再确认\nGet-ChildItem $env:USERPROFILE\\.ssh\n# 看生成的两个文件"
+        },
+        {
+          "kind": "p",
+          "text": "看权限：\nLinux/macOS 上用\nls -l ~/.ssh\n能看到私钥\n-rw-------\n（600，只有自己可读写）、公钥\n-rw-r--r--\n（644，可公开）。SSH 对私钥权限非常敏感，如果私钥变成 644，客户端会报\nUNPROTECTED PRIVATE KEY FILE\n并拒绝使用。"
+        },
+        {
+          "kind": "h4",
+          "text": "第 2 步：把公钥装到服务器上"
+        },
+        {
+          "kind": "pre",
+          "text": "# Windows 没有 ssh-copy-id，用这条等价写法：打印公钥 → 管道追加到服务器\ntype $env:USERPROFILE\\.ssh\\id_rsa.pub | ssh fht@192.168.106.128 \"mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys\"\n# 装好后再登录：这次不该再有 password 提示\nssh fht@192.168.106.128"
+        },
+        {
+          "kind": "p",
+          "text": "它到底做了什么：\nLinux/macOS 上这活由专门的小工具\nssh-copy-id fht@192.168.106.128\n一次做完；Windows 没有这个命令，就用上面那行“打印 + 管道追加”替代，效果完全一样。本质都是把本机\nid_rsa.pub\n的内容\n追加\n到服务器的\n~/.ssh/authorized_keys\n。"
+        },
+        {
+          "kind": "p",
+          "text": "登录前后各看一眼：追加完\ncat ~/.ssh/authorized_keys\n能读到那一长串公钥，再登录就不再出现\npassword\n提示；图中\nLast login ... from 192.168.106.1\n说明这次是从 Windows 宿主免密进来的。"
+        },
+        {
+          "kind": "p",
+          "text": "⚠️ 免密登录失败的 90% 原因：权限太宽"
+        },
+        {
+          "kind": "p",
+          "text": "SSH 的规则是“目录和文件只要别人能写，我就不认”。所以如果\n.ssh\n是 777、\nauthorized_keys\n是 666，即使公钥写对了也会登录失败。修复："
+        },
+        {
+          "kind": "pre",
+          "text": "chmod 700 ~/.ssh\nchmod 600 ~/.ssh/authorized_keys"
+        },
+        {
+          "kind": "p",
+          "text": "另一个原因是公钥\n装错用户\n：\nssh-copy-id root@IP\n装到了 root 名下，却用\nssh fht@IP\n登录，自然不生效。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.5.3 安全加固：把“门”改成只有钥匙能开\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "能登录只是第一步，生产服务器还要防止被撞库。配置文件是\n/etc/ssh/sshd_config\n，改完必须重启服务才生效。四个关键项："
+        },
+        {
+          "kind": "table",
+          "text": "| 配置项 | 推荐值 | 作用 |\n| Port | 2222（可选） | 改默认端口能减少扫描和脚本暴破；注意 socket 激活的坑，见案例 6 |\n| PermitRootLogin | no | 禁止 root 直接登录，必须先登录普通用户再 sudo |\n| PasswordAuthentication | no | 禁用密码登录，只认密钥 |\n| PubkeyAuthentication | yes | 确保密钥登录是开着的（否则会把自己锁在门外） |"
+        },
+        {
+          "kind": "h4",
+          "text": "操作"
+        },
+        {
+          "kind": "pre",
+          "text": "sudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak\n# 先备份，改坏了能还原\nsudo vim /etc/ssh/sshd_config\n# 改 PermitRootLogin no / PasswordAuthentication no（Port 可选）\nsudo sshd -t\n# 语法检查，通过才往下走\nsudo systemctl restart ssh\nsudo ss -tlnp | grep :22\n# 复核监听\ngrep -n \"^Port\\|^PasswordAuthentication\\|^PermitRootLogin\" /etc/ssh/sshd_config"
+        },
+        {
+          "kind": "p",
+          "text": "📌 这张图里最值得记住的一个问题：端口改了却没变"
+        },
+        {
+          "kind": "p",
+          "text": "Ubuntu 22.10 之后，SSH 默认用\nsocket 激活\n方式启动：真正占着端口的是\nssh.socket\n（执行\nsystemctl cat ssh.socket\n能看到\nListenStream=22\n），\nsshd_config\n里的\nPort\n只是 sshd 自己的参数，管不到这个“门卫”。所以图里\ngrep\n明明写着\nPort 2222\n，\nss\n却还是 22。"
+        },
+        {
+          "kind": "p",
+          "text": "真要换端口，得让 ssh 回到经典服务模式：\nsudo systemctl disable --now ssh.socket\n→\nsudo systemctl restart ssh\n，再\nsudo ufw allow 2222/tcp\n放行，最后用\nssh -p 2222 用户@IP\n实测。改完\nss\n才会只剩\n0.0.0.0:2222\n。"
+        },
+        {
+          "kind": "p",
+          "text": "课堂取舍：\n端口这一项留在默认 22 即可，只做“禁 root 直接登录”和“禁密码登录”两项。改端口会连带影响防火墙、scp 的\n-P\n、已有脚本和监控配置，实操收益低——把原理和这个坑讲清楚就够了。"
+        },
+        {
+          "kind": "h4",
+          "text": "四个必须做的动作"
+        },
+        {
+          "kind": "li",
+          "text": "先备份再改\n：\nsshd_config.bak\n是最后的救命文件"
+        },
+        {
+          "kind": "li",
+          "text": "改完先\nsshd -t\n：只做语法检查、不改运行状态。写错了会直接告诉你哪一行有问题，\n不要跳过这一步"
+        },
+        {
+          "kind": "li",
+          "text": "重启后立刻用\n-p 新端口\n再登录一次\n（改过端口才需要这一步）：确认新端口真的能用。确认成功之前，\n千万别退出当前这个还连着的会话\n——它是你的退路"
+        },
+        {
+          "kind": "li",
+          "text": "防火墙同步放行新端口\n：\nsudo ufw allow 2222/tcp\n，否则端口改了但外部仍连不上（端口保持 22 时，放行的就是\n22/tcp\n）"
+        },
+        {
+          "kind": "p",
+          "text": "如果确实改了端口，连接方式变成\nssh -p 2222 fht@192.168.106.128\n；scp 用\n大写\n-P 2222\n（小写 p 是保留权限参数，别写错）。本机实操保持 22，所以仍然是\nssh fht@192.168.106.128\n。"
+        },
+        {
+          "kind": "p",
+          "text": "🔔 万一真锁死了怎么办：\n不要重装。打开 VMware 虚拟机的控制台窗口（相当于“坐在服务器面前”），本地登录后用\nsudo cp sshd_config.bak sshd_config\n还原并\nsystemctl restart ssh\n，即可恢复。这也是为什么服务器永远要保留一个“本地控制台”入口。"
+        },
+        {
+          "kind": "h2",
+          "text": "9.6 scp 文件传输\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "SSH 解决了“人怎么进去”，\nscp\n（secure copy）解决“东西怎么送进去”。它基于 SSH 通道加密传输，用法和本机的\ncp\n几乎一样，只是路径前面多了一段\n用户@IP:\n。"
+        },
+        {
+          "kind": "h4",
+          "text": "三种基本用法"
+        },
+        {
+          "kind": "pre",
+          "text": "# 本地 → 远程（上传）\nscp 本地文件 用户@IP:远程目录/\n# 远程 → 本地（下载）\nscp 用户@IP:远程文件 本地目录/\n# 传整个目录：加 -r；指定端口：加大写 -P\nscp -r 本地目录 用户@IP:远程目录/\nscp -P 2222 本地文件 用户@IP:远程目录/"
+        },
+        {
+          "kind": "p",
+          "text": "📌 怎么记方向：\n冒号\n:\n在哪边，哪边就是远程\n。\nIP:/路径\n写在后面 = 往远程送；写在前面 = 从远程取。最后的\n.\n表示“当前目录”。"
+        },
+        {
+          "kind": "h4",
+          "text": "场景"
+        },
+        {
+          "kind": "p",
+          "text": "服务器保持默认 22 端口、只允许密钥登录（案例 6 里没有动端口）。你需要：上传\nreport.txt\n、取回\nresult.log\n、再上传整个\nwebroot\n目录。"
+        },
+        {
+          "kind": "h4",
+          "text": "操作（在 Windows PowerShell 中）"
+        },
+        {
+          "kind": "pre",
+          "text": "# 0. 准备文件：显式写成 UTF-8，避免 Linux 上 cat 出乱码\nSet-Content -Encoding UTF8 $env:USERPROFILE\\report.txt \"这是 scp 测试文件\"\ncd $env:USERPROFILE\\Desktop\n# 1. 上传单个文件\nscp $env:USERPROFILE\\report.txt fht@192.168.106.128:/home/fht/\n# 2. 服务器上核对一下（ls 看大小，cat 看内容）\nssh fht@192.168.106.128 \"ls -l ~/report.txt; cat ~/report.txt\"\n# 3. 下载：目标路径必须写清楚\nscp fht@192.168.106.128:/home/fht/result.log \"$env:USERPROFILE\\Desktop\\result.log\"\n# 4. 传整个目录（必须加 -r）\nscp -r \"$env:USERPROFILE\\Desktop\\webroot\" fht@192.168.106.128:/home/fht/"
+        },
+        {
+          "kind": "p",
+          "text": "📌 跨系统传文件，第一个坑是编码"
+        },
+        {
+          "kind": "p",
+          "text": "Windows PowerShell 5.1 的\n>\n重定向默认写\nUTF-16LE\n，同样的文件传到 Linux 用\ncat\n打开就是一片\n????\n。上传前用\nSet-Content -Encoding UTF8\n明确指定编码（或用 VS Code 另存为 UTF-8），中文才正常。反过来 Linux 的 UTF-8 文本在 Windows 记事本里一般没问题。"
+        },
+        {
+          "kind": "p",
+          "text": "反过来读也会乱码：\nLinux 写出来的\nresult.log\n是 UTF-8，Windows PowerShell 5.1 的\nGet-Content\n默认按 GBK 解码，于是显示成图里那串“鏈鍕煢”。加\n-Encoding UTF8\n才对：\nGet-Content -Encoding UTF8 \"$env:USERPROFILE\\Desktop\\result.log\"\n。"
+        },
+        {
+          "kind": "p",
+          "text": "第二个坑是目标路径不能省：\nscp 源\n只给一个参数，scp 会直接打印\nusage: scp ...\n的用法说明，看起来像“命令坏了”，其实只是少写了“传给谁”。补上明确的目标\n\"$env:USERPROFILE\\Desktop\\result.log\"\n就成功了。末尾的\n.\n在 cmd 里表示当前目录、可以用，但 PowerShell 下容易被解析成别的东西，写绝对路径最稳。"
+        },
+        {
+          "kind": "h4",
+          "text": "说明"
+        },
+        {
+          "kind": "li",
+          "text": "传输过程会显示进度百分比和速率，文件小的时候一闪而过（28 字节的文件也就 0.1 秒）"
+        },
+        {
+          "kind": "li",
+          "text": "如果服务器改过端口，就要加\n-P 2222\n，且必须\n写在最前面\n（写成\nscp 文件 -P 2222 ...\n会报参数错误）"
+        },
+        {
+          "kind": "li",
+          "text": "目录不加\n-r\n会提示\nnot a regular file\n，这是最常见的报错"
+        },
+        {
+          "kind": "li",
+          "text": "需要边看远端目录边传、或断点续传，可以用\nsftp 用户@IP\n进入交互式环境，用\nget/put/ls\n操作\n了解"
+        },
+        {
+          "kind": "h2",
+          "text": "9.7 Samba：给 Windows 同事开一块共享盘\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "公司里绝大多数同事用 Windows。让他们“打开资源管理器，输入\n\\\\192.168.106.128\\share\n就能读写”，最省事的方案就是\nSamba\n。"
+        },
+        {
+          "kind": "p",
+          "text": "Samba 在 Linux 上实现了 Windows 的\nSMB/CIFS\n文件共享协议，使用\n445\n（TCP，现代）和\n139\n（老式）端口。装好之后，Linux 服务器在 Windows 眼里就是一台“网络邻居”里的文件服务器。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.7.1 配置文件与共享段"
+        },
+        {
+          "kind": "p",
+          "text": "主配置文件：\n/etc/samba/smb.conf\n。共享目录靠\n一段一段的配置块\n来定义，段名用方括号，客户端看到的就是这个名字。"
+        },
+        {
+          "kind": "pre",
+          "text": "[share]\n   comment = Linux共享目录\n   path = /srv/samba/share\n   browseable = yes\n   read only = no\n   valid users = @smbgroup\n   create mask = 0664\n   directory mask = 0775"
+        },
+        {
+          "kind": "table",
+          "text": "| 参数 | 作用 |\n| path | 共享的真实目录 （最核心的一项，考试常问） |\n| comment | 备注说明，显示在客户端 |\n| browseable | 是否在网络邻居里可见 |\n| read only = no | 允许写入（yes 就是只读） |\n| valid users | 允许访问的账号或组（ @组名 表示整组） |\n| create mask / directory mask | 客户端新建文件/目录时的权限掩码 |"
+        },
+        {
+          "kind": "h3",
+          "text": "9.7.2 三套权限，缺一不可（这是最容易卡住的地方）"
+        },
+        {
+          "kind": "p",
+          "text": "Samba 能不能写入，取决于\n三个条件同时成立\n："
+        },
+        {
+          "kind": "li",
+          "text": "系统文件权限\n：目录的属主/属组与权限（\nchown\n、\nchmod\n），例如\n2775\n（2 表示新建文件继承属组）"
+        },
+        {
+          "kind": "li",
+          "text": "Samba 账号\n：\nsmbpasswd -a 用户\n添加的账号。\nSamba 密码独立于系统密码\n，设过系统密码不代表能登录 Samba"
+        },
+        {
+          "kind": "li",
+          "text": "smb.conf 授权\n：\nvalid users\n名单 +\nread only = no"
+        },
+        {
+          "kind": "p",
+          "text": "顺序推荐：装服务 → 建目录并设属主/权限 → 建组并把用户加进组 → 写共享段 →\ntestparm\n检查语法 →\nsmbpasswd -a\n加 Samba 账号 → 重启\nsmbd\n→ 放行防火墙 → 客户端测试。"
+        },
+        {
+          "kind": "h4",
+          "text": "需求"
+        },
+        {
+          "kind": "li",
+          "text": "共享路径\n/srv/samba/share\n，网络访问名\nshare"
+        },
+        {
+          "kind": "li",
+          "text": "只有\nsmbgroup\n组能进，且可读写"
+        },
+        {
+          "kind": "li",
+          "text": "Windows 同事能直接打开并新建文件"
+        },
+        {
+          "kind": "h4",
+          "text": "操作"
+        },
+        {
+          "kind": "pre",
+          "text": "sudo apt install -y samba\nsudo groupadd smbgroup\nsudo usermod -aG smbgroup fht\nsudo mkdir -p /srv/samba/share\nsudo chown -R fht:smbgroup /srv/samba/share\nsudo chmod 2775 /srv/samba/share\nsudo vim /etc/samba/smb.conf\n# 在文件末尾追加 [share] 段\nsudo testparm -s\n# 检查配置语法\nsudo smbpasswd -a fht\n# 添加 Samba 账号（密码独立）\nsudo systemctl enable --now smbd\n# 设开机自启，同时立刻启动\nsudo systemctl restart smbd\nsudo ufw allow samba\nsmbclient //192.168.106.128/share -U fht\n# 本机自测：能 ls 就说明服务端通了"
+        },
+        {
+          "kind": "h4",
+          "text": "关键点解读"
+        },
+        {
+          "kind": "li",
+          "text": "testparm -s\n是\n配置文件语法检查器\n。写错段名或漏了 path，它会直接报错，比反复重启服务快得多"
+        },
+        {
+          "kind": "li",
+          "text": "smbpasswd -a fht\n会让你输入两遍 SMB 密码，成功显示\nAdded user fht."
+        },
+        {
+          "kind": "li",
+          "text": "ufw allow samba\n一次性放行 Samba 需要的端口（137/138/139/445），比逐个写端口省事"
+        },
+        {
+          "kind": "li",
+          "text": "smbclient //IP/share -U 用户\n是 Linux 端的“测试客户端”，用\nls\n能列出目录就说明服务端通了，再去试 Windows"
+        },
+        {
+          "kind": "h4",
+          "text": "操作"
+        },
+        {
+          "kind": "li",
+          "text": "图形方式\n：打开“此电脑”，在地址栏输入\n\\\\192.168.106.128\\share\n回车，弹出登录框后输入用户名\nfht\n与\nSamba 密码\n（不是系统密码）"
+        },
+        {
+          "kind": "li",
+          "text": "命令行方式（图中用的就是它）\n：\nnet use Z: \\\\192.168.106.128\\share\n，按提示依次输入用户名和 Samba 密码，最后输出\n命令成功完成。\n，共享盘就变成了 Z: 盘"
+        },
+        {
+          "kind": "li",
+          "text": "Get-SmbMapping\n复核映射指向正确的共享；\nGet-ChildItem Z:\\\n能看到目录里的文件"
+        },
+        {
+          "kind": "li",
+          "text": "写入测试：\nSet-Content -Encoding UTF8 Z:\\from-win.txt \"来自Windows\"\n，不报错就说明\n可写\n；回到 Linux 执行\nls -l /srv/samba/share\n能看到这个文件，三套权限才算同时成立"
+        },
+        {
+          "kind": "p",
+          "text": "Linux 端也可以挂载使用（了解）：\nsudo apt install cifs-utils\n后执行\nsudo mount -t cifs //192.168.106.128/share /mnt/share -o username=fht"
+        },
+        {
+          "kind": "h4",
+          "text": "连不上？按这张表查"
+        },
+        {
+          "kind": "table",
+          "text": "| 现象 | 原因 | 处理 |\n| 提示“无法访问此网络位置” | 防火墙没放行 / smbd 没启动 | ufw allow samba ； systemctl status smbd |\n| 能打开但登录失败 | 没加 Samba 账号，或用了系统密码 | sudo smbpasswd -a 用户 重设 |\n| 能进目录但写入被拒 | 目录系统权限不足 / read only 没改 | 看目录属主与 2775 权限；确认 read only = no |\n| 看不到共享名 | 段名写错、缺 path | sudo testparm -s 看报错 |"
+        },
+        {
+          "kind": "h2",
+          "text": "9.8 FTP 服务与 vsftpd\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "如果需求只是“传文件”，不需要像网上邻居那样浏览目录树，FTP 是更轻量的选择，很多老系统和设备（路由器、打印机、工业设备）至今只认 FTP。"
+        },
+        {
+          "kind": "p",
+          "text": "vsftpd\n（very secure FTP daemon）是 Ubuntu 上最常用的 FTP 服务器。端口要记两个：\n21\n传控制命令，\n20\n（主动模式）传数据。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.8.1 主动模式与被动模式\n重点 / 难点"
+        },
+        {
+          "kind": "p",
+          "text": "FTP 用两条连接：一条控制连接（21，一直在），一条数据连接（真正传文件时临时建立）。两种模式的区别就在于\n数据连接由谁发起\n："
+        },
+        {
+          "kind": "table",
+          "text": "| 模式 | 数据连接方向 | 优缺点 |\n| 主动模式 (PORT) | 服务器主动去连客户端的某个端口 | 客户端在防火墙/NAT 后面时，服务器的连接会被挡掉，表现为“登录成功但列目录卡死” |\n| 被动模式 (PASV) | 服务器开一个高端口，客户端来连 | 对客户端防火墙友好，是目前默认推荐的方式；服务器自己要放行一段端口范围 |"
+        },
+        {
+          "kind": "p",
+          "text": "📌 一句话记住：\n“谁在防火墙后面，就让它发起连接”。家用/公司电脑普遍有 NAT，所以实际都用\n被动模式\n，服务器端必须放行\npasv_min_port～pasv_max_port\n这段端口，否则会出现“能登录、不能列目录”。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.8.2 关键配置项"
+        },
+        {
+          "kind": "p",
+          "text": "配置文件：\n/etc/vsftpd.conf\n，改完\nsudo systemctl restart vsftpd\n生效。"
+        },
+        {
+          "kind": "table",
+          "text": "| 配置项 | 推荐值 | 含义 |\n| listen | YES | 以独立进程方式监听（IPv4） |\n| anonymous_enable | NO | 禁止匿名登录（安全第一） |\n| local_enable | YES | 允许系统本地用户登录 |\n| write_enable | YES | 允许上传/删除（否则只能下载） |\n| chroot_local_user | YES | 把用户锁在自己家目录，不能向上浏览 |\n| allow_writeable_chroot | YES | 允许家目录可写（否则 chroot 会报错） |\n| pasv_enable 及端口范围 | YES / 40000-40100 | 开启被动模式并限定端口，便于防火墙放行 |"
+        },
+        {
+          "kind": "h4",
+          "text": "需求"
+        },
+        {
+          "kind": "li",
+          "text": "禁止匿名，只允许系统用户登录；可上传下载"
+        },
+        {
+          "kind": "li",
+          "text": "用户登录后被限制在家目录，看不到\n/etc\n这些系统目录"
+        },
+        {
+          "kind": "li",
+          "text": "客户端在 Windows（有 NAT），因此必须用被动模式并放行端口"
+        },
+        {
+          "kind": "h4",
+          "text": "操作"
+        },
+        {
+          "kind": "pre",
+          "text": "sudo apt install -y vsftpd\nsudo cp /etc/vsftpd.conf /etc/vsftpd.conf.bak\nsudo vim /etc/vsftpd.conf\n# 末尾追加：allow_writeable_chroot=YES、pasv_enable=YES、pasv_min_port=40000、pasv_max_port=40100\nsudo ufw allow 21/tcp\nsudo ufw allow 40000:40100/tcp\nsudo systemctl enable --now vsftpd\n# 设开机自启，同时立刻启动\nsudo systemctl restart vsftpd"
+        },
+        {
+          "kind": "h4",
+          "text": "读输出"
+        },
+        {
+          "kind": "li",
+          "text": "220 (vsFTPd 3.0.5)\n：服务端打招呼，说明 21 端口通了"
+        },
+        {
+          "kind": "li",
+          "text": "230 Login successful.\n：账号密码正确"
+        },
+        {
+          "kind": "li",
+          "text": "229 Entering Extended Passive Mode (|||40012|)\n：进入被动模式，端口 40012 落在我们允许的 40000-40100 范围内"
+        },
+        {
+          "kind": "li",
+          "text": "226 Transfer complete.\n/\n226 Directory send OK.\n：文件传输/列目录成功"
+        },
+        {
+          "kind": "p",
+          "text": "常用子命令：\nls\n列表、\nget 远程文件 [本地名]\n下载、\nput 本地文件\n上传、\nbye\n退出。图形客户端 FileZilla 填主机、用户名、密码，传输模式选“被动”即可\n了解\n。"
+        },
+        {
+          "kind": "h4",
+          "text": "FTP 排错速查"
+        },
+        {
+          "kind": "table",
+          "text": "| 现象 | 原因 |\n| 连接超时 / 连不上 | 服务没启动，或 21 端口未放行 |\n| 530 Login incorrect | 账号密码错，或该用户 shell 被设为 nologin |\n| 500 OOPS: vsftpd: refusing to run with writable root inside chroot() | 开了 chroot 但目录可写，需 allow_writeable_chroot=YES |\n| 能登录，但列目录/传输一直卡住 | 被动模式端口范围没放行（最常见） |\n| 无法上传 | write_enable=NO ，或目录权限不足 |"
+        },
+        {
+          "kind": "h2",
+          "text": "9.9 防火墙与端口放行\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "前面几个服务都有一句“放行端口”，这一步漏了，前面全白做。Ubuntu 默认用\nUFW\n（Uncomplicated Firewall）管理防火墙，规则简单到几乎不用学。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.9.1 常用命令"
+        },
+        {
+          "kind": "pre",
+          "text": "sudo ufw status\n# 查看状态与已有规则\nsudo ufw enable\n# 启用防火墙\nsudo ufw disable\n# 关闭防火墙\nsudo ufw allow 22/tcp\n# 放行端口\nsudo ufw allow 40000:40100/tcp\n# 放行一段端口（被动 FTP 用）\nsudo ufw allow from 192.168.106.0/24 to any port 22\n# 只允许某个网段访问\nsudo ufw delete allow 21/tcp\n# 删除规则"
+        },
+        {
+          "kind": "p",
+          "text": "⚠️ 顺序错了会把自己关在门外：\n一定要\n先放行 SSH 端口，再 enable 防火墙\n。如果先\nenable\n再想起来放行，你的远程连接会立刻断开，只能去 VMware 控制台本地登录补救。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.9.2 端口与服务对照表（顺手记住，排错用得上）"
+        },
+        {
+          "kind": "table",
+          "text": "| 端口 | 服务 | 说明 |\n| 22 / 2222 | SSH | 远程登录；改过端口就要放行新端口 |\n| 21 + 20 | FTP | 21 控制，20 主动模式数据 |\n| 40000-40100 | FTP 被动模式 | 自己设定的范围，需与配置文件一致 |\n| 139、445 | Samba | ufw allow samba 一次搞定 |\n| 80、443 | Web（HTTP/HTTPS） | 网站服务用 |"
+        },
+        {
+          "kind": "p",
+          "text": "📌 判断“是不是防火墙挡的”：\n服务器本机\nss -tlnp\n能看到端口在监听，但外部\ntelnet IP 端口\n/\nnc -vz IP 端口\n连不上，基本就是防火墙或云安全组没放行。先在本机测，再去外面测，一步就能定位。"
+        },
+        {
+          "kind": "h2",
+          "text": "9.10 日常巡检与定时任务\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "服务装好只是开始。运维真正的工作是“每天看一眼，别等它挂了才知道”。日常巡检就三件事：\n服务还在吗、端口还在听吗、资源还够吗\n。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.10.1 每天三看"
+        },
+        {
+          "kind": "table",
+          "text": "| 看什么 | 命令 | 正常标准 |\n| 服务状态 | systemctl is-active ssh smbd vsftpd | 全部输出 active |\n| 端口监听 | ss -tlnp | 该开的端口都在，进程名对得上 |\n| 磁盘空间 | df -h / | 使用率低于 80% |\n| 内存/负载 | free -h 、 uptime | 内存有余量，负载不超过 CPU 核数太多 |\n| 占用最高的进程 | ps aux --sort=-%cpu | head -5 | 没有异常进程长期占满 CPU |"
+        },
+        {
+          "kind": "p",
+          "text": "把这几条写进一个脚本，就是最朴素的“自动巡检”\n了解\n。脚本本身不难，难点在\n怎么让它自动跑\n——这就是 crontab。"
+        },
+        {
+          "kind": "h3",
+          "text": "9.10.2 crontab 定时任务\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "Linux 的定时任务由\ncron\n服务负责。\ncrontab -e\n编辑自己的任务表，\ncrontab -l\n查看已有任务，\ncrontab -r\n清空（慎用）。"
+        },
+        {
+          "kind": "p",
+          "text": "核心是那一行\n六个字段\n的写法："
+        },
+        {
+          "kind": "pre",
+          "text": "分  时  日  月  周   要执行的命令\n30  2   *   *   *    /root/backup.sh >> /var/log/backup.log 2>&1"
+        },
+        {
+          "kind": "table",
+          "text": "| 字段 | 取值范围 | 含义 |\n| 第 1 个 | 0-59 | 分钟 |\n| 第 2 个 | 0-23 | 小时（24 小时制，凌晨 2 点写 2） |\n| 第 3 个 | 1-31 | 日期（几号） |\n| 第 4 个 | 1-12 | 月份 |\n| 第 5 个 | 0-7（0 和 7 都表示周日） | 星期 |\n| 第 6 个 | — | 要执行的命令（ 用绝对路径 ） |"
+        },
+        {
+          "kind": "p",
+          "text": "*\n表示“每一个”，所以\n30 2 * * *\n就是“每天 2 点 30 分”。"
+        },
+        {
+          "kind": "h4",
+          "text": "几个常见写法（对照记）"
+        },
+        {
+          "kind": "table",
+          "text": "| 写法 | 含义 |\n| 30 2 * * * /root/backup.sh | 每天 2:30 执行一次 |\n| 0 1 * * * /root/clean_tmp.sh | 每天 1:00 整执行一次 |\n| */5 * * * * /root/check.sh | 每 5 分钟执行一次 |\n| 0 8 * * 1-5 /root/report.sh | 每周一到周五 8:00 执行 |\n| 0 23 * * 0 /root/backup.sh | 每周日 23:00 执行 |"
+        },
+        {
+          "kind": "p",
+          "text": "🔔 写 crontab 的四个坑："
+        },
+        {
+          "kind": "li",
+          "text": "命令要写绝对路径\n：cron 执行时环境变量和 PATH 都很“干净”，写\n./backup.sh\n常常找不到文件"
+        },
+        {
+          "kind": "li",
+          "text": "输出不带重定向就看不到\n：cron 不会把结果发到你屏幕上。用\n>> 日志文件 2>&1\n把正常输出和错误都追加进去（\n2>&1\n表示“把错误也当正常输出一起处理”）"
+        },
+        {
+          "kind": "li",
+          "text": "脚本要有执行权限\n：\nchmod +x\n，或用\nbash /root/x.sh\n的方式调用"
+        },
+        {
+          "kind": "li",
+          "text": "分清是谁的任务\n：\nsudo crontab -e\n改的是 root 的任务，\ncrontab -e\n改的是当前用户的任务。需要 root 权限的命令要写进 root 的任务表"
+        },
+        {
+          "kind": "h4",
+          "text": "需求"
+        },
+        {
+          "kind": "li",
+          "text": "检查根分区\n/\n的使用率，超过 80% 就输出告警"
+        },
+        {
+          "kind": "li",
+          "text": "每天凌晨 2:30 自动执行一次，结果追加到\n/var/log/disk_check.log"
+        },
+        {
+          "kind": "li",
+          "text": "同时能快速看出哪些进程在吃 CPU"
+        },
+        {
+          "kind": "h4",
+          "text": "第 1 步：写脚本并手动跑通"
+        },
+        {
+          "kind": "pre",
+          "text": "vim disk_check.sh"
+        },
+        {
+          "kind": "pre",
+          "text": "#!/bin/bash\nTHRESHOLD=80\nusage=$(df / | awk 'NR==2 {print $5}' | tr -d '%')\n# 取出使用率数字，去掉 % 号\necho \"根分区使用率：${usage}%\"\nif [ \"$usage\" -ge \"$THRESHOLD\" ]; then\n    echo \"[告警] 磁盘空间不足，请及时清理\"\nelse\n    echo \"[正常] 磁盘空间充足\"\nfi"
+        },
+        {
+          "kind": "pre",
+          "text": "chmod +x disk_check.sh\n./disk_check.sh"
+        },
+        {
+          "kind": "h4",
+          "text": "第 2 步：挂到 crontab 上"
+        },
+        {
+          "kind": "pre",
+          "text": "sudo crontab -e\n# 加入一行\n30 2 * * * /home/fht/disk_check.sh >> /var/log/disk_check.log 2>&1\nsudo crontab -l\n# 确认已写入"
+        },
+        {
+          "kind": "h4",
+          "text": "脚本里的三个关键写法"
+        },
+        {
+          "kind": "li",
+          "text": "df /\n的第 2 行才是数据行（第 1 行是表头），所以\nawk 'NR==2 {print $5}'\n取第 5 列使用率"
+        },
+        {
+          "kind": "li",
+          "text": "tr -d '%'\n把百分号删掉，得到纯数字，才能做数值比较"
+        },
+        {
+          "kind": "li",
+          "text": "数值比较用\n-ge\n（大于等于），\n不能用\n>\n：在\n[ ]\n里\n>\n是字符串比较，会得到错误结果"
+        },
+        {
+          "kind": "h4",
+          "text": "找 CPU 占用高的进程（了解）"
+        },
+        {
+          "kind": "pre",
+          "text": "ps aux --sort=-%cpu | head -5\n# 按 CPU 降序，取前 5 行\ntop -bn1 | head -12\n# 一次性输出 top 结果，适合写进脚本"
+        },
+        {
+          "kind": "p",
+          "text": "要写成脚本并输出“PID + CPU 占用率 + 命令名”，可用\nps -eo pid,%cpu,comm --sort=-%cpu | head -6\n，思路就是“按占用率排序 → 截取前几行”，这也是期末应用题的做法。"
+        },
+        {
+          "kind": "h2",
+          "text": "9.11 综合实训：一台新服务器的上线流程\n重点"
+        },
+        {
+          "kind": "p",
+          "text": "把本章所有内容串起来，就是运维岗位最典型的一天：\n拿到一台裸机，把它变成一台“能被远程管理、能给同事共享文件、能自己报警”的服务器。"
+        },
+        {
+          "kind": "h3",
+          "text": "任务书"
+        },
+        {
+          "kind": "p",
+          "text": "新上架一台 Ubuntu 服务器，目标是“从 Windows 能安全远程管理，并正常传文件”。按顺序完成："
+        },
+        {
+          "kind": "table",
+          "text": "| 步骤 | 任务 | 关键命令 / 要点 |\n| 1 | 配置静态 IP | netplan 写 192.168.106.128/24 + 网关 + DNS， netplan apply |\n| 2 | 安装 SSH 并开机自启 | apt install openssh-server ； systemctl enable ssh |\n| 3 | 配置密钥免密登录 | ssh-keygen → 公钥追加进 authorized_keys （Linux 用 ssh-copy-id ，Windows 用打印+管道）；权限 700/600 |\n| 4 | SSH 安全加固 | 禁 root、禁密码（端口保持 22，改端口只作理论）； sshd -t 后重启 |\n| 5 | 开放防火墙 | 先 ufw allow 22/tcp ，再 ufw enable |\n| 6 | Samba 共享 | /srv/samba/share ，组内可读写，Windows 能访问 |\n| 7 | FTP 服务 | 禁匿名、限制家目录、被动端口放行 |\n| 8 | 巡检与定时任务 | 巡检脚本 + crontab 每日执行 |"
+        },
+        {
+          "kind": "h3",
+          "text": "验收：用一条命令逐个确认"
+        },
+        {
+          "kind": "pre",
+          "text": "systemctl is-enabled ssh smbd vsftpd\n# 三个都应是 enabled\nss -tlnp | grep -E \":22 |:445|:21 \"\n# 端口都在监听\nip addr show ens33 | grep inet\n# 地址是静态的 192.168.106.128\nsudo ufw status\n# 规则与预期一致，状态 active"
+        },
+        {
+          "kind": "h3",
+          "text": "验收清单"
+        },
+        {
+          "kind": "li",
+          "text": "Windows 用\nssh fht@192.168.106.128\n能免密登录（端口保持 22）"
+        },
+        {
+          "kind": "li",
+          "text": "sudo whoami\n能输出\nroot\n（普通用户有 sudo 权限）"
+        },
+        {
+          "kind": "li",
+          "text": "密码登录已被拒绝（\nPasswordAuthentication no\n生效）"
+        },
+        {
+          "kind": "li",
+          "text": "Windows 资源管理器能打开\n\\\\192.168.106.128\\share\n并新建文件"
+        },
+        {
+          "kind": "li",
+          "text": "FileZilla 用被动模式能上传、下载"
+        },
+        {
+          "kind": "li",
+          "text": "./disk_check.sh\n输出正常，\ncrontab -l\n能看到任务行"
+        },
+        {
+          "kind": "h3",
+          "text": "大家最常踩的五个坑（提前避开）"
+        },
+        {
+          "kind": "table",
+          "text": "| 现象 | 真正的原因 |\n| netplan apply 后彻底断网 | YAML 用了 Tab，或网卡名写错、网关不在同网段。用 netplan try 或本地控制台还原 |\n| 密钥明明传了，还是要密码 | .ssh 或 authorized_keys 权限过宽（必须 700 / 600），或公钥装到了别的用户名下 |\n| （若真的改端口）改完 2222 连不上 | 只改了配置没 restart ，防火墙没放行 2222，或没关掉 ssh.socket |\n| Samba 能看到目录但写不进去 | 目录系统权限不足、 read only 没改、或没加 Samba 账号 |\n| FTP 登录成功但列不出目录 | 被动模式端口 40000-40100 没放行（客户端在 NAT 后面时必现） |"
+        },
+        {
+          "kind": "p",
+          "text": "📌 运维好习惯（比命令更重要）：\n改配置前先备份；改完先做语法检查（\nnetplan try\n、\nsshd -t\n、\ntestparm -s\n）；重启服务前留一条可用连接当退路；所有变更记进工作记录。这四条能救你无数次。"
+        },
+        {
+          "kind": "h2",
+          "text": "9.12 故障排查速查表\n重点"
+        },
+        {
+          "kind": "h3",
+          "text": "9.12.1 网络不通，按由近及远查"
+        },
+        {
+          "kind": "li",
+          "text": "ping -c 4 127.0.0.1\n：不通 → 本机协议栈/网卡异常"
+        },
+        {
+          "kind": "li",
+          "text": "ping -c 4 本机IP\n：不通 → 地址没配好（\nip addr\n看）"
+        },
+        {
+          "kind": "li",
+          "text": "ping -c 4 网关\n：不通 → 网线/虚拟网络模式/IP 与网段不匹配"
+        },
+        {
+          "kind": "li",
+          "text": "ping -c 4 8.8.8.8\n：不通 → 出口或外网问题，找网管"
+        },
+        {
+          "kind": "li",
+          "text": "ping -c 4 域名\n：不通但上一步通 →\nDNS 问题\n，查\n/etc/resolv.conf"
+        },
+        {
+          "kind": "h3",
+          "text": "9.12.2 常见报错对照"
+        },
+        {
+          "kind": "table",
+          "text": "| 报错 / 现象 | 可能原因 | 怎么处理 |\n| No route to host | 网络根本不通 | 先 ping 对方，确认三层可达 |\n| Connection refused | 端口没人监听（服务没起） | systemctl status 服务 ； ss -tlnp |\n| Connection timed out | 被防火墙挡住 / 端口不通 | ufw status ；放行对应端口 |\n| Permission denied (publickey) | 密钥没生效（权限、装错用户） | 查 700/600 权限与 authorized_keys 内容 |\n| Host key verification failed | 服务器重装，指纹变了 | 删掉 known_hosts 里对应那行，重连 |\n| netplan 报 cannot start any token | YAML 里有 Tab | 全部改空格，逐级缩进 2 格 |\n| sudo: command not found （正常却报错） | PATH 被改坏 | 用绝对路径 /usr/bin/sudo 临时救急 |"
+        },
+        {
+          "kind": "p",
+          "text": "📌 排错总原则：\n先看日志（\njournalctl -u 服务名 -n 20\n），再看状态（\nsystemctl status\n），最后才改配置。\n不要盲改\n——改得越多，越不知道是哪一步改坏的。"
+        },
+        {
+          "kind": "h2",
+          "text": "本章小结"
+        },
+        {
+          "kind": "h4",
+          "text": "必须会背会用的（重点）"
+        },
+        {
+          "kind": "table",
+          "text": "| 知识点 | 核心命令 / 关键点 | 一句话记住 |\n| 看网络现状 | ip addr / ip route | 先看有几个网卡、地址、网关 |\n| 测连通 | ping -c 4 / nslookup | 由近及远：本机 → 网关 → 外网 → 域名 |\n| 看端口 | ss -tlnp | 服务有没有起来，看端口在不在听 |\n| 静态IP | /etc/netplan/*.yaml + netplan apply | YAML 只用空格缩进，改完必须 apply |\n| 服务管理 | systemctl start/restart/enable/status | start 管现在，enable 管开机 |\n| SSH 登录 | ssh 用户@IP / ssh -p 2222 | 默认 22 端口，加密远程管理 |\n| 密钥登录 | ssh-keygen → ssh-copy-id | 公钥进服务器的 authorized_keys |\n| 安全加固 | /etc/ssh/sshd_config | 改端口、禁 root、禁密码，改完 sshd -t |\n| 传文件 | scp （ -r 、 -P ） | 冒号在哪边，哪边就是远程 |\n| 共享盘 | /etc/samba/smb.conf | path 指定目录，三套权限要同时对 |\n| FTP | /etc/vsftpd.conf | 21 控制，被动模式要放行高端口 |\n| 防火墙 | ufw allow / status | 先放行 SSH，再 enable |\n| 定时任务 | crontab -e/-l | 分 时 日 月 周 + 命令，命令写绝对路径 |"
+        },
+        {
+          "kind": "h4",
+          "text": "知道就行的（了解）"
+        },
+        {
+          "kind": "li",
+          "text": "图形界面配静态 IP 的点击流程"
+        },
+        {
+          "kind": "li",
+          "text": "VMware 桥接 / 仅主机模式的差别（能选对题即可）"
+        },
+        {
+          "kind": "li",
+          "text": "旧式\n/etc/network/interfaces\n与 RHEL 的\n/etc/sysconfig/network-scripts/"
+        },
+        {
+          "kind": "li",
+          "text": "Samba 的\ncreate mask\n、\nmount -t cifs\n挂载"
+        },
+        {
+          "kind": "li",
+          "text": "FTP 的主动模式细节、FileZilla 图形操作"
+        },
+        {
+          "kind": "li",
+          "text": "巡检脚本的\nawk\n/\ntr\n写法细节"
+        },
+        {
+          "kind": "blockquote",
+          "text": "💡\n一句话总结：\n网络先“看清”，再“配对”；服务器先“连上”，再“加固”；文件先“传通”，再“共享”；最后用巡检和定时任务让它\n自己看着自己\n。"
+        },
+        {
+          "kind": "p",
+          "text": "💡\n一句话总结：\n网络先“看清”，再“配对”；服务器先“连上”，再“加固”；文件先“传通”，再“共享”；最后用巡检和定时任务让它\n自己看着自己\n。"
+        },
+        {
+          "kind": "h2",
+          "text": "网络与运维真题对接"
+        },
+        {
+          "kind": "p",
+          "text": "下面是本章相关的真题，题目与解析配对呈现，建议先自己写答案，再对照解析核对。"
+        },
+        {
+          "kind": "li",
+          "text": "查看现状：\nip addr\n，确认网卡名与当前地址。"
+        },
+        {
+          "kind": "li",
+          "text": "编辑\n/etc/netplan/\n下实际的配置文件（以\nls\n看到的文件名为准，本章机器是\n50-cloud-init.yaml\n），把该网卡写成静态地址：\nnetwork:\n  version: 2\n  ethernets:\n    ens33:\n      dhcp4: no\n      addresses: [192.168.10.20/24]"
+        },
+        {
+          "kind": "pre",
+          "text": "network:\n  version: 2\n  ethernets:\n    ens33:\n      dhcp4: no\n      addresses: [192.168.10.20/24]"
+        },
+        {
+          "kind": "li",
+          "text": "生效：\nsudo netplan apply\n。"
+        },
+        {
+          "kind": "li",
+          "text": "复核：\nip addr show ens33\n，看到新地址才算成功。"
+        },
+        {
+          "kind": "pre",
+          "text": "sudo apt install openssh-server\nsudo systemctl enable ssh\nsudo systemctl status ssh"
+        },
+        {
+          "kind": "pre",
+          "text": "scp report.txt 192.168.1.10:/home/user/\nscp 192.168.1.10:/home/user/data.txt .\nscp -P 2222 report.txt 192.168.1.10:/home/user/"
+        },
+        {
+          "kind": "pre",
+          "text": "sudo apt install samba\nsudo systemctl enable smbd\nsudo systemctl status smbd"
+        },
+        {
+          "kind": "pre",
+          "text": "sudo apt install vsftpd\nsudo systemctl enable vsftpd\nsudo systemctl status vsftpd"
+        },
+        {
+          "kind": "pre",
+          "text": "30 2 * * * /root/backup.sh >> /var/log/backup.log 2>&1\n0 1 * * * /root/clean_tmp.sh >> /var/log/clean.log 2>&1"
+        },
+        {
+          "kind": "pre",
+          "text": "#!/bin/bash\nfor svc in ssh cron\ndo\n    if [ \"$(systemctl is-active $svc)\" = \"active\" ]; then\n        echo \"$svc: 运行中\"\n    else\n        echo \"$svc: 已停止\"\n    fi\ndone"
+        },
+        {
+          "kind": "pre",
+          "text": "#!/bin/bash\necho \"PID    CPU%   COMMAND\"\nps -eo pid,%cpu,comm --sort=-%cpu | head -6"
+        },
+        {
+          "kind": "h2",
+          "text": "课后练习（基础题）"
+        },
+        {
+          "kind": "p",
+          "text": "下面 9 道题都是“照着本章做一遍就能写出答案”的基础题，建议先独立完成，再展开答案核对。"
+        },
+        {
+          "kind": "li",
+          "text": "写出一条命令，只查看网卡\nens33\n的 IP 地址信息。"
+        },
+        {
+          "kind": "li",
+          "text": "已知地址为\n192.168.106.128/24\n，写出它的网络地址、广播地址和可用主机范围。"
+        },
+        {
+          "kind": "li",
+          "text": "ping -c 4 192.168.106.2\n中的\n-c 4\n是什么含义？不加这个参数会怎样？"
+        },
+        {
+          "kind": "li",
+          "text": "写出 netplan 配置中“地址”“网关”“DNS”三部分对应的关键行（地址用 192.168.106.200/24，网关 192.168.106.2，DNS 223.5.5.5）。"
+        },
+        {
+          "kind": "li",
+          "text": "netplan 配置文件修改后，用哪条命令使其生效？为什么配置文件里不能用 Tab 缩进？"
+        },
+        {
+          "kind": "li",
+          "text": "按顺序写出配置 SSH 密钥免密登录的三条命令，并说明公钥最终被写到了服务器的哪个文件。"
+        },
+        {
+          "kind": "li",
+          "text": "分别写出一条命令：把本地\na.txt\n上传到服务器\n/tmp\n；把服务器上的\n/var/log/syslog\n下载到本地当前目录（服务器 SSH 端口已改为 2222）。"
+        },
+        {
+          "kind": "li",
+          "text": "写出 crontab 中的一行配置：每天凌晨 3:10 执行\n/root/check.sh\n，输出追加保存到\n/var/log/check.log\n。"
+        },
+        {
+          "kind": "li",
+          "text": "判断题：防火墙应该先\nufw enable\n，再放行 SSH 端口。（　）"
+        },
+        {
+          "kind": "li",
+          "text": "ip addr show ens33"
+        },
+        {
+          "kind": "li",
+          "text": "网络地址 192.168.106.0；广播地址 192.168.106.255；可用主机 192.168.106.1～192.168.106.254（共 254 个）"
+        },
+        {
+          "kind": "li",
+          "text": "-c 4\n表示\n只发送 4 个 ICMP 报文后自动结束\n。不加的话 ping 会一直发下去，需要按\nCtrl+C\n手动停止"
+        },
+        {
+          "kind": "li",
+          "text": "addresses: - 192.168.106.200/24\n；\nroutes: - to: default / via: 192.168.106.2\n；\nnameservers: addresses: [223.5.5.5]"
+        },
+        {
+          "kind": "li",
+          "text": "sudo netplan apply\n。YAML 规范不接受 Tab 作为缩进，出现 Tab 会报\nfound character that cannot start any token\n，配置不生效"
+        },
+        {
+          "kind": "li",
+          "text": "ssh-keygen -t rsa\n→\nssh-copy-id 用户@IP\n→\nssh 用户@IP\n验证免密；公钥写入服务器的\n~/.ssh/authorized_keys"
+        },
+        {
+          "kind": "li",
+          "text": "上传：\nscp -P 2222 a.txt 用户@IP:/tmp/\n；下载：\nscp -P 2222 用户@IP:/var/log/syslog ."
+        },
+        {
+          "kind": "li",
+          "text": "10 3 * * * /root/check.sh >> /var/log/check.log 2>&1"
+        },
+        {
+          "kind": "li",
+          "text": "✘ 错误。\n必须先放行 SSH 端口再启用防火墙\n，否则远程连接会立刻断开，只能到本地控制台补救"
+        },
+        {
+          "kind": "p",
+          "text": "第九章 Linux网络基础与服务器运维基础 · 讲义"
+        },
+        {
+          "kind": "p",
+          "text": "Ubuntu 24.04.5 LTS 实训环境 · 配套案例均可按图复现"
+        }
+      ],
+      "text": "📑 章节目录\n\n课前导读\n\n9.1 网络四要素\n\n9.1.1 IP地址与网段\n\n9.1.2 子网掩码与网络地址\n\n9.1.3 网关与路由\n\n9.1.4 DNS与两个解析文件\n\n9.1.5 虚拟机网络模式\n\n9.2 查看与测试命令\n\n案例1 摸清网络现状\n\n9.3 静态IP配置\n\n案例2 netplan 配置与排错\n\n9.4 服务管理 systemctl\n\n案例3 安装并管理 SSH\n\n9.5 SSH 远程登录\n\n案例4 首次密码登录\n\n案例5 密钥免密登录\n\n案例6 SSH 安全加固\n\n9.6 scp 文件传输\n\n案例7 两端互传文件\n\n9.7 Samba 文件共享\n\n案例8 配置部门共享盘\n\n案例9 Windows 访问\n\n9.8 FTP 与 vsftpd\n\n案例10 搭建文件服务器\n\n9.9 防火墙与端口\n\n9.10 日常巡检与定时任务\n\n案例11 巡检脚本与 crontab\n\n9.11 综合实训\n\n9.12 故障排查速查\n\n本章小结\n\n网络与运维真题对接\n\n课后练习\n\n第九章 Linux网络基础与服务器运维基础\n\n课前导读：运维工程师真正的“主战场”\n\n前面几章，我们都在本机上敲命令：切目录、改权限、看磁盘。但工作里的服务器并不在你桌上——它在机房的机柜里，或者在云上，离你可能有上千公里。\n\n问题来了：\n既然摸不到那台机器，怎么给它配网络、装软件、改配置、传文件？\n\n问题来了：\n既然摸不到那台机器，怎么给它配网络、装软件、改配置、传文件？\n\n答案就是本章的四件事：\n配通网络 → 远程登录 → 传文件/共享文件 → 日常巡检\n。这四件事做顺了，你才算真的“会管服务器”，而不是“会用自己的电脑”。\n\n本章学习地图\n\n| 模块 | 你要掌握的核心命令 | 对应的工作场景 |\n| 网络基础 | ip addr 、 ip route 、 ping 、 nslookup | 新服务器上架，先搞清楚它现在在哪个网段、能不能出网 |\n| 静态IP配置 | netplan apply + YAML 配置 | 服务器必须固定地址，别人才能稳定找到它 |\n| 服务管理 | systemctl start/enable/status | 装完软件要启服务、设开机自启、查是否正常 |\n| 远程登录 | ssh 、 ssh-keygen 、 ssh-copy-id | 坐在工位上管理机房服务器，且要安全 |\n| 文件传输 | scp 、Samba、vsftpd | 传配置文件、给 Windows 同事开共享盘 |\n| 日常运维 | ss 、 ufw 、 crontab | 看端口、放行端口、定时备份与巡检 |\n\n实验环境\n\n本章所有案例都在下面的环境里完成：一台 VMware 虚拟机上装 Ubuntu 作\n服务器\n，宿主机 Windows 作\n管理终端\n。虚拟机的网卡走 VMware 的 NAT 模式（VMnet8），宿主机上这块 VMnet8 网卡的地址是\n192.168.106.1/24\n，虚拟机\nens33\n拿到的地址是\n192.168.106.128/24\n，两者在同一网段，所以 Windows 直接就能连上虚拟机。\n服务器是被连接的一方，管理终端是发起连接的一方\n，这个角色别搞反。\n\n🔎 先记住这三个数字：\n服务器地址\n192.168.106.128\n，网关\n192.168.106.2\n，SSH 端口\n22\n（案例 6 会把“改端口”的坑讲清楚，实操仍用 22）。本章案例一路沿用这套地址，你照着敲不会对不上。\n\n9.1 网络四要素：IP、掩码、网关、DNS\n\n配网络这件事，说到底就是把四个值填对。四个值错一个，网络就不通，而且症状各不相同——所以先弄懂它们各管什么。\n\n9.1.1 IP地址与网段\n重点\n\nIP 地址是设备在网络中的“门牌号”，格式是四段数字：\n192.168.106.128\n，每段 0～255。地址分两类：\n\n私有地址（内网）\n：\n192.168.x.x\n、\n10.x.x.x\n、\n172.16～31.x.x\n。局域网内部使用，本章实验就在这个范围。\n\n公网地址\n：全球唯一，能直接被互联网访问。\n\n同一网段内的机器可以直接通信；跨网段就必须经过网关。判断“是不是同一网段”，靠的就是下一小节的子网掩码。\n\n9.1.2 子网掩码与网络地址\n重点\n\nIP 地址 =\n网络位\n（哪个网段）+\n主机位\n（网段里的第几台）。子网掩码就是一把“尺子”，用来量出前多少位是网络位。\n\n常见的写法有两个，说的是同一件事：\n192.168.106.128/24\n等价于掩码\n255.255.255.0\n。这里的\n/24\n表示前 24 位是网络位，也就是“前三段固定，最后一段是主机号”。\n\n会算这三个值，考试和干活都够用\n\n网络地址\n：主机位全部置 0 → 代表整个网段\n\n广播地址\n：主机位全部置 1 → 网段内群发用，不能分配给机器\n\n可用主机数\n：2\n主机位数\n− 2（扣掉网络地址和广播地址）\n\n| 给定地址 | 网络地址 | 广播地址 | 可用主机范围 | 可用主机数 |\n| 192.168.106.128/24 | 192.168.106.0 | 192.168.106.255 | 192.168.106.1 ～ 192.168.106.254 | 254 |\n| 190.233.28.10/16 | 190.233.0.0 | 190.233.255.255 | 190.233.0.1 ～ 190.233.255.254 | 65534 |\n| 192.168.10.20/24 | 192.168.10.0 | 192.168.10.255 | 192.168.10.1 ～ 192.168.10.254 | 254 |\n\n算法就一句话：/24 就是“前三段不动，最后一段清零”；/16 就是“前两段不动，后两段清零”。\n\n🔔 顺手判断两个地址是否同网段：\n192.168.106.128\n与\n192.168.106.200\n前 24 位相同 → 同网段，可直接通信；\n192.168.106.128\n与\n192.168.2.100\n第三段就不同了 → 跨网段，必须走网关。\n\n9.1.3 网关与路由\n重点\n\n网关（Gateway）是本网段的“出口”，通常是路由器的地址，比如\n192.168.106.2\n。要去别的网段（包括上互联网），数据必须先交给网关转发。\n\n本机怎么知道该把包发给谁？靠\n路由表\n。表里有一行\ndefault via 192.168.106.2\n，意思是“凡是不知道怎么走的目的地，统统交给 192.168.106.2”。所以：\n\n网关填错 → 能 ping 通同网段的同事，但上不了网\n\n网关不填 → 只有本机网段能用，等于“局域网孤岛”\n\n9.1.4 DNS 与两个解析文件\n重点\n\nDNS（域名系统）负责把\nwww.baidu.com\n这样的域名翻译成 IP。没有它，你只能记 IP 上网。\n\nLinux 上要认识两个文件，它们决定了“域名怎么被翻译”：\n\n| 文件 | 作用 | 怎么理解 |\n| /etc/hosts | 本机静态的“主机名 ↔ IP”对照表，逐行写着映射关系 | 相当于你随手记的小本子，优先级 最高 ，先查它 |\n| /etc/resolv.conf | 指定用哪台 DNS 服务器（ nameserver 那几行） | 相当于“114 查号台”的电话号码 |\n\n所以一次域名访问的顺序是：\n先查 /etc/hosts → 没找到再问 /etc/resolv.conf 里的 DNS 服务器\n。\n\n📌 排错价值：\n如果\nping 110.242.68.3\n通、但\nping www.baidu.com\n不通，几乎可以断定\nDNS 配置出了问题\n（resolv.conf 里没有可用的 nameserver）。这个判断方法请务必记住。\n\n9.1.5 虚拟机的三种网络模式\n了解\n\n做实验绕不开 VMware 的网络模式，认不清模式，就会出现“虚拟机明明配了 IP，宿主机却连不上”的怪事。\n\n| 模式 | 数据怎么走 | 特点与适用 |\n| 桥接模式 | 虚拟机直接接入宿主机所在的局域网，像是局域网里的另一台机器 | 与宿主机 同网段 ，可与局域网其他主机直接通信；需要占用一个局域网 IP |\n| NAT 模式 | 借助宿主机做地址转换后共享上网 | 虚拟机可上网，宿主机也能连虚拟机；但外部主机一般访问不到虚拟机 |\n| 仅主机模式 | 只与宿主机内部通信 | 最封闭、最安全，适合纯实验，不能上外网 |\n\n本章实验用\nNAT 模式\n：宿主机上装出来的 VMnet8 网卡是\n192.168.106.1\n，NAT 网关是\n192.168.106.2\n，虚拟机\nens33\n得到\n192.168.106.128\n，三者同处\n192.168.106.0/24\n。\n\n9.2 网络查看与连通性测试\n重点\n\n接手一台服务器，第一件事不是改配置，而是\n先看清楚现状\n：有几块网卡、地址是多少、网关指向哪、能不能出网。这一节五个命令，就是你的“听诊器”。\n\n9.2.1 ip addr：看网卡和地址\n\nip addr\n# 列出所有网卡及其地址\nip addr show ens33\n# 只看某一块网卡\n\n输出里只要盯住三样东西：网卡名、\ninet\n后面那串 IPv4 地址、地址末尾的\n/24\n。\n\n9.2.2 ip route：看路由表与默认网关\n\nip route\n\ndefault via 192.168.106.2\n这一行就是默认网关；再看\n192.168.106.0/24 ... src 192.168.106.128\n，说明本机属于这个网段。\n\n9.2.3 ping：测通不通\n\nping -c 4 192.168.106.2\n# 只发 4 个包就停（不加 -c 会一直 ping，按 Ctrl+C 停）\n\n通：看到\n64 bytes from ...\n和\ntime=xx ms\n；不通：\nDestination Host Unreachable\n或\nRequest timeout\n。\ntime 数值越小越快。\n\n9.2.4 nslookup：测域名解析\n\nnslookup www.baidu.com\n\n输出里的\nServer\n是你实际使用的 DNS 服务器，\nAddress\n是解析出来的 IP。能解析 → DNS 正常。\n\n9.2.5 ss：看谁在监听端口\n重点\n\nss -tlnp\n# t=TCP l=监听 n=端口用数字显示 p=显示进程\nss -tlnp | grep :22\n# 只看 22 端口有没有被监听\n\n“服务装好了、启动了”，最终都体现在\n有没有进程在监听某个端口\n上。这条命令在排错时比翻配置文件快得多（旧资料里的\nnetstat -tlnp\n作用相同）。\n\n场景\n\n同事交接给你一台 Ubuntu 服务器，只说了句“能用”。你要在动手改配置之前，先确认它现在的网络状态，避免改错方向。\n\n任务\n\n确认网卡名与当前 IP 地址、网段\n\n确认默认网关指向哪里\n\n确认能否通网关、能否上外网、DNS 是否正常\n\n确认本机主机名与 IP 的对应关系是否正确\n\n第 1 步：看网卡与地址、看路由\n\nip addr\nip route\n\n读输出：\nlo\n是回环网卡（固定 127.0.0.1，自己找自己用）；\nens33\n才是真正的网卡。\n192.168.106.128/24\n说明它属于 192.168.106.0 网段；\ndynamic\n表示这是 DHCP 自动分配的地址，\n重启可能变\n——这正是后面要改成静态 IP 的原因。\n\n第 2 步：测连通性（由近及远）\n\nping -c 4 192.168.106.2\n# 先 ping 网关\nping -c 4 www.baidu.com\n# 再 ping 域名（同时验证 DNS）\nnslookup www.baidu.com\n# 单独确认域名解析\n\n结论：\n网关通（说明本机到出口没问题）、域名能 ping 通（说明外网与 DNS 都正常）。如果这里 ping 域名失败，就要按“先 IP 后域名”的顺序继续查下去（方法见 9.12）。\n\n第 3 步：核对 hosts 文件、DNS 配置与监听端口\n\ncat /etc/hosts\ncat /etc/resolv.conf\n\n读输出：\n\n127.0.1.1 ubuntu\n：安装时自动写入的“本机名 → 本地地址”映射，用主机名访问本机就走它\n\n需要“按 IP 反查主机名”时，可以自己再追加一行\n192.168.106.128 ubuntu\n（本机默认没有这一行）。\n/etc/hosts\n的优先级\n高于\nDNS，内网几台机器互访时最省事\n\nnameserver 127.0.0.53\n：这不是把 DNS 写死在 53 端口，而是\nsystemd-resolved\n在本机开的存根转发器；真正的上游 DNS 要用\nresolvectl status\n才看得到\n\n端口监听另外用\nss -tlnp\n查（命令见 9.2.5）：装好 SSH 之后看到\n0.0.0.0:22\n且进程是\nsshd\n，就说明远程登录通道开着（对应案例 3）\n\n📌 这套“四看”流程请背下来：\n看地址（ip addr）→ 看网关（ip route）→ 测三层连通（ping 网关/外网）→ 测域名与端口（nslookup、ss）。任何一台新服务器，都先走这一遍。\n\n9.3 配置静态IP\n重点\n\n服务器必须有一个\n固定不变\n的地址。原因很实际：同事的连写脚本、监控系统、防火墙规则里写的都是这个 IP，一旦重启换了地址，所有调用全部失效。所以服务器一律配静态 IP。\n\n| 方式 | 地址来源 | 特点 |\n| DHCP（动态） | 由网关/路由器自动分配 | 省事，但地址会变，适合个人电脑、临时实验 |\n| 静态（手动） | 自己写死 | 永久不变，适合服务器 |\n\n9.3.1 图形界面配置\n了解\n\n桌面版 Ubuntu 可以点几下就配好，适合快速验证；服务器版没有桌面，只能改配置文件，所以真正要掌握的是下一小节的 netplan。\n\n右上角网络图标 → “有线设置” → 齿轮图标\n\n进入 “IPv4” 标签，把“自动(DHCP)”改为“手动”\n\n填写地址\n192.168.106.128\n、掩码\n255.255.255.0\n（或 /24）、网关\n192.168.106.2\n、DNS\n223.5.5.5\n\n点“应用”，关闭再打开网络开关使其生效，用\nip addr\n复核\n\n9.3.2 netplan：Ubuntu 的网络配置入口\n重点\n\nUbuntu 从 18.04 起用\nnetplan\n管理网络：配置文件都放在\n/etc/netplan/\n目录下，格式是 YAML。文件名没有强制规定，常见的三种：\n00-installer-config.yaml\n（手动安装的系统）、\n01-network-manager-all.yaml\n（桌面版）、\n50-cloud-init.yaml\n（cloud 镜像 / VMware 导入的镜像，本章实验机就是它）。所以\n动手前一律先\nls /etc/netplan/\n把真实文件名看清\n，别照着别人的资料硬套。\n\n📌 记住这个路径：\n配置文件在\n/etc/netplan/\n，不是\n/etc/network/interfaces\n（那是 Ubuntu 17.10 之前的老写法），也不是\n/etc/sysconfig/network-scripts/\n（那是 RHEL/CentOS 系的路径）。这三条路径经常被拿来出选择题。\n\nYAML 的三条硬规则（错一条就报错）\n\n只能用空格缩进，不能用 Tab\n（这是最高频的错误）\n\n同一层级左对齐，子项比父项多缩进 2 个空格\n\n冒号后面如果有值，必须跟一个空格；列表项以\n-\n（减号+空格）开头\n\nnetwork:\n  version: 2\n  ethernets:\n    ens33:\n      dhcp4: no\n      addresses:\n        - 192.168.106.128/24\n      routes:\n        - to: default\n          via: 192.168.106.2\n      nameservers:\n        addresses: [223.5.5.5, 8.8.8.8]\n\n| 配置项 | 含义 |\n| version: 2 | netplan 配置版本，固定写 2 |\n| ethernets: → ens33: | 要配置的网卡名， 必须和 ip addr 里看到的一致 |\n| dhcp4: no | 关闭 IPv4 的自动获取，改为手动配置 |\n| addresses: - 192.168.106.128/24 | 静态地址 + 掩码位数 |\n| routes: - to: default, via: 192.168.106.2 | 默认路由，即网关地址 |\n| nameservers: addresses | DNS 服务器列表，可写多个，逗号分隔 |\n\n9.3.3 配置四步法\n\n查看并确认网卡名：\nip addr\n\n备份原文件：\nsudo cp 原文件 原文件.bak\n（养习惯，改坏了能立刻还原）\n\n编辑配置：\nsudo vim /etc/netplan/<上一步看到的文件名>.yaml\n\n应用并验证：\nsudo netplan try\n（确认后生效，或\nsudo netplan apply\n）→\nip addr\n→\nping -c 4 网关\n\n🔔 断网自救的两种办法：\n\n1）应用前先用\nsudo netplan try\n：它会先试运行，120 秒内你不按回车确认就\n自动回滚\n，非常适合远程改网络。\n\n2）如果已经\napply\n完彻底断网：回到 VMware 控制台（本机窗口）登录，用\nsudo netplan apply\n改回原配置，或直接从\n.bak\n还原后重新 apply。所以第 2 步的备份一定不能省。\n\n场景\n\n这台机器现在用 DHCP，地址是\n192.168.106.128\n但重启后可能变。要求改成\n永久固定\n：地址\n192.168.106.128/24\n、网关\n192.168.106.2\n、DNS\n223.5.5.5\n和\n8.8.8.8\n。\n\n第 1 步：先看清文件名、备份，再看原内容\n\nls -l /etc/netplan/\n# 先看清真实文件名\nsudo cp /etc/netplan/50-cloud-init.yaml /tmp/netplan-good.yaml\nsudo cat /etc/netplan/50-cloud-init.yaml\n\n为什么要先 ls：\nnetplan 的文件名不固定——手动安装的系统是\n00-installer-config.yaml\n，桌面版是\n01-network-manager-all.yaml\n，cloud 镜像（本章这台）是\n50-cloud-init.yaml\n。照抄资料里的名字，\ncp\n和\ncat\n都会报“没有那个文件或目录”，\n命令没错，错的是文件名\n。\n\n原文件里只有一行有效配置：\n这份文件里写的是\ndhcp4: true\n，也就是“地址自动获取”。要固定地址就得把它改成\ndhcp4: no\n，再补上\naddresses\n、\nroutes\n、\nnameservers\n三块；\naddresses\n和\nroutes\n下面都是列表，列表项必须用\n-\n开头并再缩进一级。\n\ncloud-init 的注释要会读：\n文件头写着“改动在实例重建后会丢失”。实验机上照常改也能生效；正式云主机应先写一个\n/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg\n（内容\nnetwork: {config: disabled}\n）让 cloud-init 不再接管网络，再自建 netplan 文件。\n\n第 2 步：改配置 → apply → 复核\n\nsudo nano /etc/netplan/50-cloud-init.yaml\n# dhcp4 改成 false，补 addresses/routes/nameservers\nsudo netplan try\n# 120 秒内按回车确认；不确认就自动回滚\nip addr show ens33\n# 复核：dynamic 应当消失\nping -c 4 www.baidu.com\n\n两个容易忽略的点：\n① YAML\n只能用空格缩进\n，手滑敲了 Tab 会报\nfound character that cannot start any token\n，整份配置不生效；②\nnetplan try\n与\napply\n都几乎不打印任何东西，\n没有输出不等于改成功\n，判断只有一个依据——\nip addr\n里那条\ninet\n后面还有没有\ndynamic\n，有就说明地址仍是 DHCP 租来的。\n\n成功的标志全在这一张图里：\ninet 192.168.106.128/24 ... scope global ens33\n后面\n不再有\ndynamic\n，\nvalid_lft\n从“还剩多少秒”变成\nforever\n——地址已经由配置文件写死，重启也不会变。再\nping\n通域名，说明网关与 DNS 一并生效（图中解析到\n183.240.99.224\n，是百度当前的 CDN 节点地址，换个网络就会变，属正常）。\n\n那 DNS 换成了 223.5.5.5 吗？\n/etc/resolv.conf\n里仍然只有\n127.0.0.53\n的存根（见 9.1.4），别在这里找答案；用\nresolvectl status\n看\nDNS Servers\n那几行，才会显示 netplan 里写的地址。\n\n⚠️ 三个把网络改“死”的典型错误：\n\n网卡名写错\n（例如写了 eth0，实际是 ens33）→ apply 不报错但配置不生效\n\nIP 与网关不在同一网段\n（地址 192.168.106.128 却写网关 192.168.10.1）→ 网关不可达\n\n地址被别的机器占用\n→ 时通时不通、频繁掉线。配之前先\nping\n一下目标地址，没人应答再用\n\n9.4 服务管理：systemctl\n重点\n\n服务器上装的服务（SSH、Samba、vsftpd、Apache……）都有一个共同点：它们是\n在后台长期运行的进程\n，术语叫“守护进程”。Ubuntu 用\nsystemd\n统一管理它们，操作入口就是\nsystemctl\n。\n\n为什么要统一管理？因为运维真正要回答的只有三个问题：\n它现在开着吗？它开机自己起吗？它刚才是不是重启过？\n\n9.4.1 六个必须会的动作\n\n| 命令 | 作用 | 什么时候用 |\n| sudo systemctl start 服务名 | 立刻启动 | 装完软件、要它马上跑起来 |\n| sudo systemctl stop 服务名 | 立刻停止 | 临时维护、排查冲突 |\n| sudo systemctl restart 服务名 | 重启（先停再起） | 改完配置文件后让新配置生效 |\n| systemctl status 服务名 | 查看状态、最近日志 | 服务“不通”时第一个要看的东西 |\n| sudo systemctl enable 服务名 | 设置开机自启 | 服务器重启后服务要自动起来 |\n| sudo systemctl disable 服务名 | 取消开机自启 | 不用的服务别占资源 |\n\nstart 和 enable 的区别（最容易混淆）\n\nstart\n是\n现在\n启动这个服务，重启机器后不一定还开；\nenable\n是把这个服务登记为\n开机自动启动\n，但不会立刻启动它。\n\n打个比方：\nstart\n是“现在把灯打开”，\nenable\n是“设置每天晚上 6 点自动开灯”。服务器上线的标准做法是\n两个都做\n：\nenable\n保证重启后能自愈，\nstart\n（或\nrestart\n）保证现在就在跑。\n\n状态输出怎么读\n\nsystemctl status\n的输出只要看两行：\n\nLoaded: ... enabled\n：是否开机自启（enabled / disabled）\n\nActive: active (running)\n：当前是否在运行（running 正常；inactive 表示停着；failed 表示启动失败）\n\n脚本里判断状态，用更“干净”的两个命令：\nsystemctl is-active 服务名\n（输出 active/inactive）、\nsystemctl is-enabled 服务名\n（输出 enabled/disabled）。\n\n📌 服务名的小坑：\n服务名通常是软件名，但不总是。SSH 是\nssh\n，Samba 是\nsmbd\n，FTP 是\nvsftpd\n，Apache 是\napache2\n。不确定就用\nsystemctl list-units --type=service | grep 关键字\n找一下。\n\n场景\n\n刚装好的 Ubuntu 在安装时没有勾选 OpenSSH 服务，现在需要远程管理，必须把服务端补上。\n\n操作\n\n# 1. 安装服务端（客户端 openssh-client 桌面版默认已有）\nsudo apt install -y openssh-server\n# 2. 查看状态\nsudo systemctl status ssh\n# 3. 设置开机自启\nsudo systemctl enable ssh\n# 4. 确认端口真的在监听\nsudo ss -tlnp | grep :22\n\n读输出\n\nLoaded: loaded (...; disabled; preset: enabled)\n：包已经装好、软件自带的“推荐值”是启用，但\n当前是\ndisabled\n——也就是还没设开机自启，必须再执行\nsudo systemctl enable ssh\n。这一行最容易看错，别把 preset 当成已启用\n\nActive: active (running) since ...\n：现在正在运行，后面是启动时间\n\n下面日志两行\nServer listening on 0.0.0.0 port 22.\n与\non :: port 22.\n：同时监听 IPv4 与 IPv6 的\n所有网卡\n；只监听 127.0.0.1 的话就只有本机能连\n\nAccepted password for fht from 192.168.106.1 ...\n：一条真实的登录成功记录。客户端显示成 192.168.106.1，是因为 VMware NAT 模式下\nWindows 宿主就是这台虚拟机的网关\n\nss -tlnp\n两行\n0.0.0.0:22\n、\n[::]:22\n，进程是\nsshd\n（pid 7310）：与日志相互印证，端口确实在监听、远程通道是通的\n\n📌 三条命令直接背下来（简答题的原题结构）：\n安装\nsudo apt install openssh-server\n→ 开机自启\nsudo systemctl enable ssh\n→ 查看状态\nsudo systemctl status ssh\n。换成 Samba、vsftpd 只是把服务名换掉。\n\n9.5 SSH 远程登录\n重点\n\nSSH（Secure Shell）是\n加密的远程登录协议\n，默认端口\n22\n。登录上去以后，你在自己键盘上敲的每条命令，都在服务器上执行，就像坐在它面前一样。\n\n为什么不用老式的 Telnet？因为 Telnet 是\n明文传输\n：你输入的账号密码、执行的命令，在网络上都是“裸奔”的，同一网段的人抓包就能看到。SSH 全程加密，抓到也只是一串乱码。所以现在远程管理一律用 SSH。\n\n9.5.1 客户端与基本用法\n\nWindows 10 以后自带 OpenSSH 客户端，打开 PowerShell 就能直接\nssh\n，不必额外装软件。图形化工具如 PuTTY、MobaXterm、Xshell 只是把同样的连接做成了窗口\n了解\n。\n\nssh 用户名@服务器IP\n# 默认 22 端口\nssh -p 2222 用户名@服务器IP\n# 服务器改过端口时，用 -p 指定\nssh 用户名@服务器IP \"命令\"\n# 不登录，只远程执行一条命令\n\n场景\n\n服务器地址\n192.168.106.128\n，账号\nfht\n，密码已经设置好。你在 Windows 上第一次连它。\n\n操作\n\n# 在 Windows 的 PowerShell 中执行\nssh fht@192.168.106.128\n\n三个关键点\n\n第一次的“指纹确认”\n：SSH 会问你\nAre you sure you want to continue connecting (yes/no)?\n，输入\nyes\n（不能只打 y）。之后服务器的指纹会存进本机的\n~/.ssh/known_hosts\n。\n\n为什么要存指纹\n：下次再连时对比指纹是否变化——如果变了，说明对方可能被替换了（中间人攻击），SSH 会直接报警拒绝连接。所以\n服务器重装系统后连不上\n是正常现象，删掉 known_hosts 里那一行即可。\n\n登录后提示符变了\n：从本机的\nPS C:\\WINDOWS\\System32>\n变成了\nfht@ubuntu:~$\n，说明你现在敲的命令已经在服务器上执行。\nhostname\n、\nwhoami\n可以验证自己到底在哪台机器上——\n这一点很实用，别在错误的机器上敲\nrm\n。\n\n退出连接用\nexit\n，会显示\nConnection to 192.168.106.128 closed.\n\n9.5.2 密钥登录：比密码更安全、更省事\n重点\n\n密码登录有两个毛病：\n会被暴力猜解\n（公网服务器一天能被撞几千次），\n每次都要输入\n（脚本自动化时没法交互）。密钥登录把这两件事一起解决了。\n\n原理是\n一对钥匙\n：\n\n公钥\n（\nid_rsa.pub\n）：相当于“锁”，可以公开，放到服务器上\n\n私钥\n（\nid_rsa\n）：相当于“钥匙”，只在自己手里，\n绝不外传\n\n登录时服务器用公钥出一道只有对应私钥能解的题，解开了就放行。这样密码就不需要出现在网络上了。\n\n🔔 三个文件名别搞混（选择题常考）：\n\n~/.ssh/authorized_keys\n（\n服务器\n上）：存放允许登录的公钥，\n客户端的公钥要放到这里\n。\n~/.ssh/id_rsa\n（\n客户端\n上）：自己的私钥。\n~/.ssh/known_hosts\n（客户端上）：记录连过的\n服务器\n指纹，防冒充。\n\n第 1 步：在客户端生成密钥对\n\nssh-keygen -t rsa\n# 连按 3 次回车：存哪、空密码短语、再确认\nGet-ChildItem $env:USERPROFILE\\.ssh\n# 看生成的两个文件\n\n看权限：\nLinux/macOS 上用\nls -l ~/.ssh\n能看到私钥\n-rw-------\n（600，只有自己可读写）、公钥\n-rw-r--r--\n（644，可公开）。SSH 对私钥权限非常敏感，如果私钥变成 644，客户端会报\nUNPROTECTED PRIVATE KEY FILE\n并拒绝使用。\n\n第 2 步：把公钥装到服务器上\n\n# Windows 没有 ssh-copy-id，用这条等价写法：打印公钥 → 管道追加到服务器\ntype $env:USERPROFILE\\.ssh\\id_rsa.pub | ssh fht@192.168.106.128 \"mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys\"\n# 装好后再登录：这次不该再有 password 提示\nssh fht@192.168.106.128\n\n它到底做了什么：\nLinux/macOS 上这活由专门的小工具\nssh-copy-id fht@192.168.106.128\n一次做完；Windows 没有这个命令，就用上面那行“打印 + 管道追加”替代，效果完全一样。本质都是把本机\nid_rsa.pub\n的内容\n追加\n到服务器的\n~/.ssh/authorized_keys\n。\n\n登录前后各看一眼：追加完\ncat ~/.ssh/authorized_keys\n能读到那一长串公钥，再登录就不再出现\npassword\n提示；图中\nLast login ... from 192.168.106.1\n说明这次是从 Windows 宿主免密进来的。\n\n⚠️ 免密登录失败的 90% 原因：权限太宽\n\nSSH 的规则是“目录和文件只要别人能写，我就不认”。所以如果\n.ssh\n是 777、\nauthorized_keys\n是 666，即使公钥写对了也会登录失败。修复：\n\nchmod 700 ~/.ssh\nchmod 600 ~/.ssh/authorized_keys\n\n另一个原因是公钥\n装错用户\n：\nssh-copy-id root@IP\n装到了 root 名下，却用\nssh fht@IP\n登录，自然不生效。\n\n9.5.3 安全加固：把“门”改成只有钥匙能开\n重点\n\n能登录只是第一步，生产服务器还要防止被撞库。配置文件是\n/etc/ssh/sshd_config\n，改完必须重启服务才生效。四个关键项：\n\n| 配置项 | 推荐值 | 作用 |\n| Port | 2222（可选） | 改默认端口能减少扫描和脚本暴破；注意 socket 激活的坑，见案例 6 |\n| PermitRootLogin | no | 禁止 root 直接登录，必须先登录普通用户再 sudo |\n| PasswordAuthentication | no | 禁用密码登录，只认密钥 |\n| PubkeyAuthentication | yes | 确保密钥登录是开着的（否则会把自己锁在门外） |\n\n操作\n\nsudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak\n# 先备份，改坏了能还原\nsudo vim /etc/ssh/sshd_config\n# 改 PermitRootLogin no / PasswordAuthentication no（Port 可选）\nsudo sshd -t\n# 语法检查，通过才往下走\nsudo systemctl restart ssh\nsudo ss -tlnp | grep :22\n# 复核监听\ngrep -n \"^Port\\|^PasswordAuthentication\\|^PermitRootLogin\" /etc/ssh/sshd_config\n\n📌 这张图里最值得记住的一个问题：端口改了却没变\n\nUbuntu 22.10 之后，SSH 默认用\nsocket 激活\n方式启动：真正占着端口的是\nssh.socket\n（执行\nsystemctl cat ssh.socket\n能看到\nListenStream=22\n），\nsshd_config\n里的\nPort\n只是 sshd 自己的参数，管不到这个“门卫”。所以图里\ngrep\n明明写着\nPort 2222\n，\nss\n却还是 22。\n\n真要换端口，得让 ssh 回到经典服务模式：\nsudo systemctl disable --now ssh.socket\n→\nsudo systemctl restart ssh\n，再\nsudo ufw allow 2222/tcp\n放行，最后用\nssh -p 2222 用户@IP\n实测。改完\nss\n才会只剩\n0.0.0.0:2222\n。\n\n课堂取舍：\n端口这一项留在默认 22 即可，只做“禁 root 直接登录”和“禁密码登录”两项。改端口会连带影响防火墙、scp 的\n-P\n、已有脚本和监控配置，实操收益低——把原理和这个坑讲清楚就够了。\n\n四个必须做的动作\n\n先备份再改\n：\nsshd_config.bak\n是最后的救命文件\n\n改完先\nsshd -t\n：只做语法检查、不改运行状态。写错了会直接告诉你哪一行有问题，\n不要跳过这一步\n\n重启后立刻用\n-p 新端口\n再登录一次\n（改过端口才需要这一步）：确认新端口真的能用。确认成功之前，\n千万别退出当前这个还连着的会话\n——它是你的退路\n\n防火墙同步放行新端口\n：\nsudo ufw allow 2222/tcp\n，否则端口改了但外部仍连不上（端口保持 22 时，放行的就是\n22/tcp\n）\n\n如果确实改了端口，连接方式变成\nssh -p 2222 fht@192.168.106.128\n；scp 用\n大写\n-P 2222\n（小写 p 是保留权限参数，别写错）。本机实操保持 22，所以仍然是\nssh fht@192.168.106.128\n。\n\n🔔 万一真锁死了怎么办：\n不要重装。打开 VMware 虚拟机的控制台窗口（相当于“坐在服务器面前”），本地登录后用\nsudo cp sshd_config.bak sshd_config\n还原并\nsystemctl restart ssh\n，即可恢复。这也是为什么服务器永远要保留一个“本地控制台”入口。\n\n9.6 scp 文件传输\n重点\n\nSSH 解决了“人怎么进去”，\nscp\n（secure copy）解决“东西怎么送进去”。它基于 SSH 通道加密传输，用法和本机的\ncp\n几乎一样，只是路径前面多了一段\n用户@IP:\n。\n\n三种基本用法\n\n# 本地 → 远程（上传）\nscp 本地文件 用户@IP:远程目录/\n# 远程 → 本地（下载）\nscp 用户@IP:远程文件 本地目录/\n# 传整个目录：加 -r；指定端口：加大写 -P\nscp -r 本地目录 用户@IP:远程目录/\nscp -P 2222 本地文件 用户@IP:远程目录/\n\n📌 怎么记方向：\n冒号\n:\n在哪边，哪边就是远程\n。\nIP:/路径\n写在后面 = 往远程送；写在前面 = 从远程取。最后的\n.\n表示“当前目录”。\n\n场景\n\n服务器保持默认 22 端口、只允许密钥登录（案例 6 里没有动端口）。你需要：上传\nreport.txt\n、取回\nresult.log\n、再上传整个\nwebroot\n目录。\n\n操作（在 Windows PowerShell 中）\n\n# 0. 准备文件：显式写成 UTF-8，避免 Linux 上 cat 出乱码\nSet-Content -Encoding UTF8 $env:USERPROFILE\\report.txt \"这是 scp 测试文件\"\ncd $env:USERPROFILE\\Desktop\n# 1. 上传单个文件\nscp $env:USERPROFILE\\report.txt fht@192.168.106.128:/home/fht/\n# 2. 服务器上核对一下（ls 看大小，cat 看内容）\nssh fht@192.168.106.128 \"ls -l ~/report.txt; cat ~/report.txt\"\n# 3. 下载：目标路径必须写清楚\nscp fht@192.168.106.128:/home/fht/result.log \"$env:USERPROFILE\\Desktop\\result.log\"\n# 4. 传整个目录（必须加 -r）\nscp -r \"$env:USERPROFILE\\Desktop\\webroot\" fht@192.168.106.128:/home/fht/\n\n📌 跨系统传文件，第一个坑是编码\n\nWindows PowerShell 5.1 的\n>\n重定向默认写\nUTF-16LE\n，同样的文件传到 Linux 用\ncat\n打开就是一片\n????\n。上传前用\nSet-Content -Encoding UTF8\n明确指定编码（或用 VS Code 另存为 UTF-8），中文才正常。反过来 Linux 的 UTF-8 文本在 Windows 记事本里一般没问题。\n\n反过来读也会乱码：\nLinux 写出来的\nresult.log\n是 UTF-8，Windows PowerShell 5.1 的\nGet-Content\n默认按 GBK 解码，于是显示成图里那串“鏈鍕煢”。加\n-Encoding UTF8\n才对：\nGet-Content -Encoding UTF8 \"$env:USERPROFILE\\Desktop\\result.log\"\n。\n\n第二个坑是目标路径不能省：\nscp 源\n只给一个参数，scp 会直接打印\nusage: scp ...\n的用法说明，看起来像“命令坏了”，其实只是少写了“传给谁”。补上明确的目标\n\"$env:USERPROFILE\\Desktop\\result.log\"\n就成功了。末尾的\n.\n在 cmd 里表示当前目录、可以用，但 PowerShell 下容易被解析成别的东西，写绝对路径最稳。\n\n说明\n\n传输过程会显示进度百分比和速率，文件小的时候一闪而过（28 字节的文件也就 0.1 秒）\n\n如果服务器改过端口，就要加\n-P 2222\n，且必须\n写在最前面\n（写成\nscp 文件 -P 2222 ...\n会报参数错误）\n\n目录不加\n-r\n会提示\nnot a regular file\n，这是最常见的报错\n\n需要边看远端目录边传、或断点续传，可以用\nsftp 用户@IP\n进入交互式环境，用\nget/put/ls\n操作\n了解\n\n9.7 Samba：给 Windows 同事开一块共享盘\n重点\n\n公司里绝大多数同事用 Windows。让他们“打开资源管理器，输入\n\\\\192.168.106.128\\share\n就能读写”，最省事的方案就是\nSamba\n。\n\nSamba 在 Linux 上实现了 Windows 的\nSMB/CIFS\n文件共享协议，使用\n445\n（TCP，现代）和\n139\n（老式）端口。装好之后，Linux 服务器在 Windows 眼里就是一台“网络邻居”里的文件服务器。\n\n9.7.1 配置文件与共享段\n\n主配置文件：\n/etc/samba/smb.conf\n。共享目录靠\n一段一段的配置块\n来定义，段名用方括号，客户端看到的就是这个名字。\n\n[share]\n   comment = Linux共享目录\n   path = /srv/samba/share\n   browseable = yes\n   read only = no\n   valid users = @smbgroup\n   create mask = 0664\n   directory mask = 0775\n\n| 参数 | 作用 |\n| path | 共享的真实目录 （最核心的一项，考试常问） |\n| comment | 备注说明，显示在客户端 |\n| browseable | 是否在网络邻居里可见 |\n| read only = no | 允许写入（yes 就是只读） |\n| valid users | 允许访问的账号或组（ @组名 表示整组） |\n| create mask / directory mask | 客户端新建文件/目录时的权限掩码 |\n\n9.7.2 三套权限，缺一不可（这是最容易卡住的地方）\n\nSamba 能不能写入，取决于\n三个条件同时成立\n：\n\n系统文件权限\n：目录的属主/属组与权限（\nchown\n、\nchmod\n），例如\n2775\n（2 表示新建文件继承属组）\n\nSamba 账号\n：\nsmbpasswd -a 用户\n添加的账号。\nSamba 密码独立于系统密码\n，设过系统密码不代表能登录 Samba\n\nsmb.conf 授权\n：\nvalid users\n名单 +\nread only = no\n\n顺序推荐：装服务 → 建目录并设属主/权限 → 建组并把用户加进组 → 写共享段 →\ntestparm\n检查语法 →\nsmbpasswd -a\n加 Samba 账号 → 重启\nsmbd\n→ 放行防火墙 → 客户端测试。\n\n需求\n\n共享路径\n/srv/samba/share\n，网络访问名\nshare\n\n只有\nsmbgroup\n组能进，且可读写\n\nWindows 同事能直接打开并新建文件\n\n操作\n\nsudo apt install -y samba\nsudo groupadd smbgroup\nsudo usermod -aG smbgroup fht\nsudo mkdir -p /srv/samba/share\nsudo chown -R fht:smbgroup /srv/samba/share\nsudo chmod 2775 /srv/samba/share\nsudo vim /etc/samba/smb.conf\n# 在文件末尾追加 [share] 段\nsudo testparm -s\n# 检查配置语法\nsudo smbpasswd -a fht\n# 添加 Samba 账号（密码独立）\nsudo systemctl enable --now smbd\n# 设开机自启，同时立刻启动\nsudo systemctl restart smbd\nsudo ufw allow samba\nsmbclient //192.168.106.128/share -U fht\n# 本机自测：能 ls 就说明服务端通了\n\n关键点解读\n\ntestparm -s\n是\n配置文件语法检查器\n。写错段名或漏了 path，它会直接报错，比反复重启服务快得多\n\nsmbpasswd -a fht\n会让你输入两遍 SMB 密码，成功显示\nAdded user fht.\n\nufw allow samba\n一次性放行 Samba 需要的端口（137/138/139/445），比逐个写端口省事\n\nsmbclient //IP/share -U 用户\n是 Linux 端的“测试客户端”，用\nls\n能列出目录就说明服务端通了，再去试 Windows\n\n操作\n\n图形方式\n：打开“此电脑”，在地址栏输入\n\\\\192.168.106.128\\share\n回车，弹出登录框后输入用户名\nfht\n与\nSamba 密码\n（不是系统密码）\n\n命令行方式（图中用的就是它）\n：\nnet use Z: \\\\192.168.106.128\\share\n，按提示依次输入用户名和 Samba 密码，最后输出\n命令成功完成。\n，共享盘就变成了 Z: 盘\n\nGet-SmbMapping\n复核映射指向正确的共享；\nGet-ChildItem Z:\\\n能看到目录里的文件\n\n写入测试：\nSet-Content -Encoding UTF8 Z:\\from-win.txt \"来自Windows\"\n，不报错就说明\n可写\n；回到 Linux 执行\nls -l /srv/samba/share\n能看到这个文件，三套权限才算同时成立\n\nLinux 端也可以挂载使用（了解）：\nsudo apt install cifs-utils\n后执行\nsudo mount -t cifs //192.168.106.128/share /mnt/share -o username=fht\n\n连不上？按这张表查\n\n| 现象 | 原因 | 处理 |\n| 提示“无法访问此网络位置” | 防火墙没放行 / smbd 没启动 | ufw allow samba ； systemctl status smbd |\n| 能打开但登录失败 | 没加 Samba 账号，或用了系统密码 | sudo smbpasswd -a 用户 重设 |\n| 能进目录但写入被拒 | 目录系统权限不足 / read only 没改 | 看目录属主与 2775 权限；确认 read only = no |\n| 看不到共享名 | 段名写错、缺 path | sudo testparm -s 看报错 |\n\n9.8 FTP 服务与 vsftpd\n重点\n\n如果需求只是“传文件”，不需要像网上邻居那样浏览目录树，FTP 是更轻量的选择，很多老系统和设备（路由器、打印机、工业设备）至今只认 FTP。\n\nvsftpd\n（very secure FTP daemon）是 Ubuntu 上最常用的 FTP 服务器。端口要记两个：\n21\n传控制命令，\n20\n（主动模式）传数据。\n\n9.8.1 主动模式与被动模式\n重点 / 难点\n\nFTP 用两条连接：一条控制连接（21，一直在），一条数据连接（真正传文件时临时建立）。两种模式的区别就在于\n数据连接由谁发起\n：\n\n| 模式 | 数据连接方向 | 优缺点 |\n| 主动模式 (PORT) | 服务器主动去连客户端的某个端口 | 客户端在防火墙/NAT 后面时，服务器的连接会被挡掉，表现为“登录成功但列目录卡死” |\n| 被动模式 (PASV) | 服务器开一个高端口，客户端来连 | 对客户端防火墙友好，是目前默认推荐的方式；服务器自己要放行一段端口范围 |\n\n📌 一句话记住：\n“谁在防火墙后面，就让它发起连接”。家用/公司电脑普遍有 NAT，所以实际都用\n被动模式\n，服务器端必须放行\npasv_min_port～pasv_max_port\n这段端口，否则会出现“能登录、不能列目录”。\n\n9.8.2 关键配置项\n\n配置文件：\n/etc/vsftpd.conf\n，改完\nsudo systemctl restart vsftpd\n生效。\n\n| 配置项 | 推荐值 | 含义 |\n| listen | YES | 以独立进程方式监听（IPv4） |\n| anonymous_enable | NO | 禁止匿名登录（安全第一） |\n| local_enable | YES | 允许系统本地用户登录 |\n| write_enable | YES | 允许上传/删除（否则只能下载） |\n| chroot_local_user | YES | 把用户锁在自己家目录，不能向上浏览 |\n| allow_writeable_chroot | YES | 允许家目录可写（否则 chroot 会报错） |\n| pasv_enable 及端口范围 | YES / 40000-40100 | 开启被动模式并限定端口，便于防火墙放行 |\n\n需求\n\n禁止匿名，只允许系统用户登录；可上传下载\n\n用户登录后被限制在家目录，看不到\n/etc\n这些系统目录\n\n客户端在 Windows（有 NAT），因此必须用被动模式并放行端口\n\n操作\n\nsudo apt install -y vsftpd\nsudo cp /etc/vsftpd.conf /etc/vsftpd.conf.bak\nsudo vim /etc/vsftpd.conf\n# 末尾追加：allow_writeable_chroot=YES、pasv_enable=YES、pasv_min_port=40000、pasv_max_port=40100\nsudo ufw allow 21/tcp\nsudo ufw allow 40000:40100/tcp\nsudo systemctl enable --now vsftpd\n# 设开机自启，同时立刻启动\nsudo systemctl restart vsftpd\n\n读输出\n\n220 (vsFTPd 3.0.5)\n：服务端打招呼，说明 21 端口通了\n\n230 Login successful.\n：账号密码正确\n\n229 Entering Extended Passive Mode (|||40012|)\n：进入被动模式，端口 40012 落在我们允许的 40000-40100 范围内\n\n226 Transfer complete.\n/\n226 Directory send OK.\n：文件传输/列目录成功\n\n常用子命令：\nls\n列表、\nget 远程文件 [本地名]\n下载、\nput 本地文件\n上传、\nbye\n退出。图形客户端 FileZilla 填主机、用户名、密码，传输模式选“被动”即可\n了解\n。\n\nFTP 排错速查\n\n| 现象 | 原因 |\n| 连接超时 / 连不上 | 服务没启动，或 21 端口未放行 |\n| 530 Login incorrect | 账号密码错，或该用户 shell 被设为 nologin |\n| 500 OOPS: vsftpd: refusing to run with writable root inside chroot() | 开了 chroot 但目录可写，需 allow_writeable_chroot=YES |\n| 能登录，但列目录/传输一直卡住 | 被动模式端口范围没放行（最常见） |\n| 无法上传 | write_enable=NO ，或目录权限不足 |\n\n9.9 防火墙与端口放行\n重点\n\n前面几个服务都有一句“放行端口”，这一步漏了，前面全白做。Ubuntu 默认用\nUFW\n（Uncomplicated Firewall）管理防火墙，规则简单到几乎不用学。\n\n9.9.1 常用命令\n\nsudo ufw status\n# 查看状态与已有规则\nsudo ufw enable\n# 启用防火墙\nsudo ufw disable\n# 关闭防火墙\nsudo ufw allow 22/tcp\n# 放行端口\nsudo ufw allow 40000:40100/tcp\n# 放行一段端口（被动 FTP 用）\nsudo ufw allow from 192.168.106.0/24 to any port 22\n# 只允许某个网段访问\nsudo ufw delete allow 21/tcp\n# 删除规则\n\n⚠️ 顺序错了会把自己关在门外：\n一定要\n先放行 SSH 端口，再 enable 防火墙\n。如果先\nenable\n再想起来放行，你的远程连接会立刻断开，只能去 VMware 控制台本地登录补救。\n\n9.9.2 端口与服务对照表（顺手记住，排错用得上）\n\n| 端口 | 服务 | 说明 |\n| 22 / 2222 | SSH | 远程登录；改过端口就要放行新端口 |\n| 21 + 20 | FTP | 21 控制，20 主动模式数据 |\n| 40000-40100 | FTP 被动模式 | 自己设定的范围，需与配置文件一致 |\n| 139、445 | Samba | ufw allow samba 一次搞定 |\n| 80、443 | Web（HTTP/HTTPS） | 网站服务用 |\n\n📌 判断“是不是防火墙挡的”：\n服务器本机\nss -tlnp\n能看到端口在监听，但外部\ntelnet IP 端口\n/\nnc -vz IP 端口\n连不上，基本就是防火墙或云安全组没放行。先在本机测，再去外面测，一步就能定位。\n\n9.10 日常巡检与定时任务\n重点\n\n服务装好只是开始。运维真正的工作是“每天看一眼，别等它挂了才知道”。日常巡检就三件事：\n服务还在吗、端口还在听吗、资源还够吗\n。\n\n9.10.1 每天三看\n\n| 看什么 | 命令 | 正常标准 |\n| 服务状态 | systemctl is-active ssh smbd vsftpd | 全部输出 active |\n| 端口监听 | ss -tlnp | 该开的端口都在，进程名对得上 |\n| 磁盘空间 | df -h / | 使用率低于 80% |\n| 内存/负载 | free -h 、 uptime | 内存有余量，负载不超过 CPU 核数太多 |\n| 占用最高的进程 | ps aux --sort=-%cpu | head -5 | 没有异常进程长期占满 CPU |\n\n把这几条写进一个脚本，就是最朴素的“自动巡检”\n了解\n。脚本本身不难，难点在\n怎么让它自动跑\n——这就是 crontab。\n\n9.10.2 crontab 定时任务\n重点\n\nLinux 的定时任务由\ncron\n服务负责。\ncrontab -e\n编辑自己的任务表，\ncrontab -l\n查看已有任务，\ncrontab -r\n清空（慎用）。\n\n核心是那一行\n六个字段\n的写法：\n\n分  时  日  月  周   要执行的命令\n30  2   *   *   *    /root/backup.sh >> /var/log/backup.log 2>&1\n\n| 字段 | 取值范围 | 含义 |\n| 第 1 个 | 0-59 | 分钟 |\n| 第 2 个 | 0-23 | 小时（24 小时制，凌晨 2 点写 2） |\n| 第 3 个 | 1-31 | 日期（几号） |\n| 第 4 个 | 1-12 | 月份 |\n| 第 5 个 | 0-7（0 和 7 都表示周日） | 星期 |\n| 第 6 个 | — | 要执行的命令（ 用绝对路径 ） |\n\n*\n表示“每一个”，所以\n30 2 * * *\n就是“每天 2 点 30 分”。\n\n几个常见写法（对照记）\n\n| 写法 | 含义 |\n| 30 2 * * * /root/backup.sh | 每天 2:30 执行一次 |\n| 0 1 * * * /root/clean_tmp.sh | 每天 1:00 整执行一次 |\n| */5 * * * * /root/check.sh | 每 5 分钟执行一次 |\n| 0 8 * * 1-5 /root/report.sh | 每周一到周五 8:00 执行 |\n| 0 23 * * 0 /root/backup.sh | 每周日 23:00 执行 |\n\n🔔 写 crontab 的四个坑：\n\n命令要写绝对路径\n：cron 执行时环境变量和 PATH 都很“干净”，写\n./backup.sh\n常常找不到文件\n\n输出不带重定向就看不到\n：cron 不会把结果发到你屏幕上。用\n>> 日志文件 2>&1\n把正常输出和错误都追加进去（\n2>&1\n表示“把错误也当正常输出一起处理”）\n\n脚本要有执行权限\n：\nchmod +x\n，或用\nbash /root/x.sh\n的方式调用\n\n分清是谁的任务\n：\nsudo crontab -e\n改的是 root 的任务，\ncrontab -e\n改的是当前用户的任务。需要 root 权限的命令要写进 root 的任务表\n\n需求\n\n检查根分区\n/\n的使用率，超过 80% 就输出告警\n\n每天凌晨 2:30 自动执行一次，结果追加到\n/var/log/disk_check.log\n\n同时能快速看出哪些进程在吃 CPU\n\n第 1 步：写脚本并手动跑通\n\nvim disk_check.sh\n\n#!/bin/bash\nTHRESHOLD=80\nusage=$(df / | awk 'NR==2 {print $5}' | tr -d '%')\n# 取出使用率数字，去掉 % 号\necho \"根分区使用率：${usage}%\"\nif [ \"$usage\" -ge \"$THRESHOLD\" ]; then\n    echo \"[告警] 磁盘空间不足，请及时清理\"\nelse\n    echo \"[正常] 磁盘空间充足\"\nfi\n\nchmod +x disk_check.sh\n./disk_check.sh\n\n第 2 步：挂到 crontab 上\n\nsudo crontab -e\n# 加入一行\n30 2 * * * /home/fht/disk_check.sh >> /var/log/disk_check.log 2>&1\nsudo crontab -l\n# 确认已写入\n\n脚本里的三个关键写法\n\ndf /\n的第 2 行才是数据行（第 1 行是表头），所以\nawk 'NR==2 {print $5}'\n取第 5 列使用率\n\ntr -d '%'\n把百分号删掉，得到纯数字，才能做数值比较\n\n数值比较用\n-ge\n（大于等于），\n不能用\n>\n：在\n[ ]\n里\n>\n是字符串比较，会得到错误结果\n\n找 CPU 占用高的进程（了解）\n\nps aux --sort=-%cpu | head -5\n# 按 CPU 降序，取前 5 行\ntop -bn1 | head -12\n# 一次性输出 top 结果，适合写进脚本\n\n要写成脚本并输出“PID + CPU 占用率 + 命令名”，可用\nps -eo pid,%cpu,comm --sort=-%cpu | head -6\n，思路就是“按占用率排序 → 截取前几行”，这也是期末应用题的做法。\n\n9.11 综合实训：一台新服务器的上线流程\n重点\n\n把本章所有内容串起来，就是运维岗位最典型的一天：\n拿到一台裸机，把它变成一台“能被远程管理、能给同事共享文件、能自己报警”的服务器。\n\n任务书\n\n新上架一台 Ubuntu 服务器，目标是“从 Windows 能安全远程管理，并正常传文件”。按顺序完成：\n\n| 步骤 | 任务 | 关键命令 / 要点 |\n| 1 | 配置静态 IP | netplan 写 192.168.106.128/24 + 网关 + DNS， netplan apply |\n| 2 | 安装 SSH 并开机自启 | apt install openssh-server ； systemctl enable ssh |\n| 3 | 配置密钥免密登录 | ssh-keygen → 公钥追加进 authorized_keys （Linux 用 ssh-copy-id ，Windows 用打印+管道）；权限 700/600 |\n| 4 | SSH 安全加固 | 禁 root、禁密码（端口保持 22，改端口只作理论）； sshd -t 后重启 |\n| 5 | 开放防火墙 | 先 ufw allow 22/tcp ，再 ufw enable |\n| 6 | Samba 共享 | /srv/samba/share ，组内可读写，Windows 能访问 |\n| 7 | FTP 服务 | 禁匿名、限制家目录、被动端口放行 |\n| 8 | 巡检与定时任务 | 巡检脚本 + crontab 每日执行 |\n\n验收：用一条命令逐个确认\n\nsystemctl is-enabled ssh smbd vsftpd\n# 三个都应是 enabled\nss -tlnp | grep -E \":22 |:445|:21 \"\n# 端口都在监听\nip addr show ens33 | grep inet\n# 地址是静态的 192.168.106.128\nsudo ufw status\n# 规则与预期一致，状态 active\n\n验收清单\n\nWindows 用\nssh fht@192.168.106.128\n能免密登录（端口保持 22）\n\nsudo whoami\n能输出\nroot\n（普通用户有 sudo 权限）\n\n密码登录已被拒绝（\nPasswordAuthentication no\n生效）\n\nWindows 资源管理器能打开\n\\\\192.168.106.128\\share\n并新建文件\n\nFileZilla 用被动模式能上传、下载\n\n./disk_check.sh\n输出正常，\ncrontab -l\n能看到任务行\n\n大家最常踩的五个坑（提前避开）\n\n| 现象 | 真正的原因 |\n| netplan apply 后彻底断网 | YAML 用了 Tab，或网卡名写错、网关不在同网段。用 netplan try 或本地控制台还原 |\n| 密钥明明传了，还是要密码 | .ssh 或 authorized_keys 权限过宽（必须 700 / 600），或公钥装到了别的用户名下 |\n| （若真的改端口）改完 2222 连不上 | 只改了配置没 restart ，防火墙没放行 2222，或没关掉 ssh.socket |\n| Samba 能看到目录但写不进去 | 目录系统权限不足、 read only 没改、或没加 Samba 账号 |\n| FTP 登录成功但列不出目录 | 被动模式端口 40000-40100 没放行（客户端在 NAT 后面时必现） |\n\n📌 运维好习惯（比命令更重要）：\n改配置前先备份；改完先做语法检查（\nnetplan try\n、\nsshd -t\n、\ntestparm -s\n）；重启服务前留一条可用连接当退路；所有变更记进工作记录。这四条能救你无数次。\n\n9.12 故障排查速查表\n重点\n\n9.12.1 网络不通，按由近及远查\n\nping -c 4 127.0.0.1\n：不通 → 本机协议栈/网卡异常\n\nping -c 4 本机IP\n：不通 → 地址没配好（\nip addr\n看）\n\nping -c 4 网关\n：不通 → 网线/虚拟网络模式/IP 与网段不匹配\n\nping -c 4 8.8.8.8\n：不通 → 出口或外网问题，找网管\n\nping -c 4 域名\n：不通但上一步通 →\nDNS 问题\n，查\n/etc/resolv.conf\n\n9.12.2 常见报错对照\n\n| 报错 / 现象 | 可能原因 | 怎么处理 |\n| No route to host | 网络根本不通 | 先 ping 对方，确认三层可达 |\n| Connection refused | 端口没人监听（服务没起） | systemctl status 服务 ； ss -tlnp |\n| Connection timed out | 被防火墙挡住 / 端口不通 | ufw status ；放行对应端口 |\n| Permission denied (publickey) | 密钥没生效（权限、装错用户） | 查 700/600 权限与 authorized_keys 内容 |\n| Host key verification failed | 服务器重装，指纹变了 | 删掉 known_hosts 里对应那行，重连 |\n| netplan 报 cannot start any token | YAML 里有 Tab | 全部改空格，逐级缩进 2 格 |\n| sudo: command not found （正常却报错） | PATH 被改坏 | 用绝对路径 /usr/bin/sudo 临时救急 |\n\n📌 排错总原则：\n先看日志（\njournalctl -u 服务名 -n 20\n），再看状态（\nsystemctl status\n），最后才改配置。\n不要盲改\n——改得越多，越不知道是哪一步改坏的。\n\n本章小结\n\n必须会背会用的（重点）\n\n| 知识点 | 核心命令 / 关键点 | 一句话记住 |\n| 看网络现状 | ip addr / ip route | 先看有几个网卡、地址、网关 |\n| 测连通 | ping -c 4 / nslookup | 由近及远：本机 → 网关 → 外网 → 域名 |\n| 看端口 | ss -tlnp | 服务有没有起来，看端口在不在听 |\n| 静态IP | /etc/netplan/*.yaml + netplan apply | YAML 只用空格缩进，改完必须 apply |\n| 服务管理 | systemctl start/restart/enable/status | start 管现在，enable 管开机 |\n| SSH 登录 | ssh 用户@IP / ssh -p 2222 | 默认 22 端口，加密远程管理 |\n| 密钥登录 | ssh-keygen → ssh-copy-id | 公钥进服务器的 authorized_keys |\n| 安全加固 | /etc/ssh/sshd_config | 改端口、禁 root、禁密码，改完 sshd -t |\n| 传文件 | scp （ -r 、 -P ） | 冒号在哪边，哪边就是远程 |\n| 共享盘 | /etc/samba/smb.conf | path 指定目录，三套权限要同时对 |\n| FTP | /etc/vsftpd.conf | 21 控制，被动模式要放行高端口 |\n| 防火墙 | ufw allow / status | 先放行 SSH，再 enable |\n| 定时任务 | crontab -e/-l | 分 时 日 月 周 + 命令，命令写绝对路径 |\n\n知道就行的（了解）\n\n图形界面配静态 IP 的点击流程\n\nVMware 桥接 / 仅主机模式的差别（能选对题即可）\n\n旧式\n/etc/network/interfaces\n与 RHEL 的\n/etc/sysconfig/network-scripts/\n\nSamba 的\ncreate mask\n、\nmount -t cifs\n挂载\n\nFTP 的主动模式细节、FileZilla 图形操作\n\n巡检脚本的\nawk\n/\ntr\n写法细节\n\n💡\n一句话总结：\n网络先“看清”，再“配对”；服务器先“连上”，再“加固”；文件先“传通”，再“共享”；最后用巡检和定时任务让它\n自己看着自己\n。\n\n💡\n一句话总结：\n网络先“看清”，再“配对”；服务器先“连上”，再“加固”；文件先“传通”，再“共享”；最后用巡检和定时任务让它\n自己看着自己\n。\n\n网络与运维真题对接\n\n下面是本章相关的真题，题目与解析配对呈现，建议先自己写答案，再对照解析核对。\n\n查看现状：\nip addr\n，确认网卡名与当前地址。\n\n编辑\n/etc/netplan/\n下实际的配置文件（以\nls\n看到的文件名为准，本章机器是\n50-cloud-init.yaml\n），把该网卡写成静态地址：\nnetwork:\n  version: 2\n  ethernets:\n    ens33:\n      dhcp4: no\n      addresses: [192.168.10.20/24]\n\nnetwork:\n  version: 2\n  ethernets:\n    ens33:\n      dhcp4: no\n      addresses: [192.168.10.20/24]\n\n生效：\nsudo netplan apply\n。\n\n复核：\nip addr show ens33\n，看到新地址才算成功。\n\nsudo apt install openssh-server\nsudo systemctl enable ssh\nsudo systemctl status ssh\n\nscp report.txt 192.168.1.10:/home/user/\nscp 192.168.1.10:/home/user/data.txt .\nscp -P 2222 report.txt 192.168.1.10:/home/user/\n\nsudo apt install samba\nsudo systemctl enable smbd\nsudo systemctl status smbd\n\nsudo apt install vsftpd\nsudo systemctl enable vsftpd\nsudo systemctl status vsftpd\n\n30 2 * * * /root/backup.sh >> /var/log/backup.log 2>&1\n0 1 * * * /root/clean_tmp.sh >> /var/log/clean.log 2>&1\n\n#!/bin/bash\nfor svc in ssh cron\ndo\n    if [ \"$(systemctl is-active $svc)\" = \"active\" ]; then\n        echo \"$svc: 运行中\"\n    else\n        echo \"$svc: 已停止\"\n    fi\ndone\n\n#!/bin/bash\necho \"PID    CPU%   COMMAND\"\nps -eo pid,%cpu,comm --sort=-%cpu | head -6\n\n课后练习（基础题）\n\n下面 9 道题都是“照着本章做一遍就能写出答案”的基础题，建议先独立完成，再展开答案核对。\n\n写出一条命令，只查看网卡\nens33\n的 IP 地址信息。\n\n已知地址为\n192.168.106.128/24\n，写出它的网络地址、广播地址和可用主机范围。\n\nping -c 4 192.168.106.2\n中的\n-c 4\n是什么含义？不加这个参数会怎样？\n\n写出 netplan 配置中“地址”“网关”“DNS”三部分对应的关键行（地址用 192.168.106.200/24，网关 192.168.106.2，DNS 223.5.5.5）。\n\nnetplan 配置文件修改后，用哪条命令使其生效？为什么配置文件里不能用 Tab 缩进？\n\n按顺序写出配置 SSH 密钥免密登录的三条命令，并说明公钥最终被写到了服务器的哪个文件。\n\n分别写出一条命令：把本地\na.txt\n上传到服务器\n/tmp\n；把服务器上的\n/var/log/syslog\n下载到本地当前目录（服务器 SSH 端口已改为 2222）。\n\n写出 crontab 中的一行配置：每天凌晨 3:10 执行\n/root/check.sh\n，输出追加保存到\n/var/log/check.log\n。\n\n判断题：防火墙应该先\nufw enable\n，再放行 SSH 端口。（　）\n\nip addr show ens33\n\n网络地址 192.168.106.0；广播地址 192.168.106.255；可用主机 192.168.106.1～192.168.106.254（共 254 个）\n\n-c 4\n表示\n只发送 4 个 ICMP 报文后自动结束\n。不加的话 ping 会一直发下去，需要按\nCtrl+C\n手动停止\n\naddresses: - 192.168.106.200/24\n；\nroutes: - to: default / via: 192.168.106.2\n；\nnameservers: addresses: [223.5.5.5]\n\nsudo netplan apply\n。YAML 规范不接受 Tab 作为缩进，出现 Tab 会报\nfound character that cannot start any token\n，配置不生效\n\nssh-keygen -t rsa\n→\nssh-copy-id 用户@IP\n→\nssh 用户@IP\n验证免密；公钥写入服务器的\n~/.ssh/authorized_keys\n\n上传：\nscp -P 2222 a.txt 用户@IP:/tmp/\n；下载：\nscp -P 2222 用户@IP:/var/log/syslog .\n\n10 3 * * * /root/check.sh >> /var/log/check.log 2>&1\n\n✘ 错误。\n必须先放行 SSH 端口再启用防火墙\n，否则远程连接会立刻断开，只能到本地控制台补救\n\n第九章 Linux网络基础与服务器运维基础 · 讲义\n\nUbuntu 24.04.5 LTS 实训环境 · 配套案例均可按图复现"
+    }
+  ]
+}

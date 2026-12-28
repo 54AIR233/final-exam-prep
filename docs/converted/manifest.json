@@ -1,0 +1,37 @@
+[
+  {
+    "source": "docs/sources/Linux操作系统与服务器运维 期末复习资料.pdf",
+    "markdown": "docs/converted/Linux操作系统与服务器运维_期末复习资料.md",
+    "json": "docs/converted/Linux操作系统与服务器运维_期末复习资料.json",
+    "units": 8,
+    "warnings": 0
+  },
+  {
+    "source": "docs/sources/复习 2025计科.pdf",
+    "markdown": "docs/converted/复习_2025计科.md",
+    "json": "docs/converted/复习_2025计科.json",
+    "units": 3,
+    "warnings": 0
+  },
+  {
+    "source": "docs/sources/数据结构期末复习习题讲解.pptx",
+    "markdown": "docs/converted/数据结构期末复习习题讲解.md",
+    "json": "docs/converted/数据结构期末复习习题讲解.json",
+    "units": 67,
+    "warnings": 0
+  },
+  {
+    "source": "docs/sources/期末复习重点.docx",
+    "markdown": "docs/converted/期末复习重点.md",
+    "json": "docs/converted/期末复习重点.json",
+    "units": 1,
+    "warnings": 0
+  },
+  {
+    "source": "docs/sources/第九章_Linux网络基础与服务器运维基础_讲义 (1).html",
+    "markdown": "docs/converted/第九章_Linux网络基础与服务器运维基础_讲义_1_.md",
+    "json": "docs/converted/第九章_Linux网络基础与服务器运维基础_讲义_1_.json",
+    "units": 1,
+    "warnings": 0
+  }
+]

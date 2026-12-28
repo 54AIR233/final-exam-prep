@@ -1,0 +1,11 @@
+
+/* Assessment dashboard */
+.assessment-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.assessment-grid{margin:14px 0}
+.assessment-panel{margin-top:14px}
+.assessment-topic{border-top:1px solid var(--line);padding:12px 0}
+.assessment-topic-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.assessment-topic small{display:block;color:var(--muted);margin-top:5px}
+.assessment-topic .btn{margin-top:8px}
+.assessment-meter{height:8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.assessment-meter span{display:block;height:100%;background:var(--accent);border-radius:inherit}
