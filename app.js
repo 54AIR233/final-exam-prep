@@ -3,7 +3,7 @@
   "use strict";
 
   const KEY = "exam-prep-state-v1";
-  const TYPE_NAME = { single: "单选题", judge: "判断题", blank: "程序分析", calc: "算答题", essay: "论述/简答", op: "操作/应用" };
+  const TYPE_NAME = { single: "单选题", judge: "判断题", blank: "程序分析", calc: "算答题", essay: "论述/简答", op: "操作/应用", code: "C代码实战" };
   const SUBJ_NAME = { ds: "数据结构", linux: "Linux 运维" };
 
   // ---------- 状态 ----------
@@ -245,6 +245,14 @@
         }
         return `<button class="${cls}" data-choice="${v}" ${chosen != null ? "disabled" : ""}>${v}</button>`;
       }).join("") + "</div>";
+    } else if (q.type === "code") {
+      const code = saved.code || q.codeTask.starter || "";
+      const result = saved.codeResult || "";
+      body = `<div class="c-practice"><div class="c-practice-head"><b>⌨ C 代码练习区</b><span>编辑代码后点击运行检查</span></div>
+        <p>${fmt(q.codeTask.instruction)}</p><textarea class="c-editor" data-c-editor spellcheck="false" autocapitalize="off">${esc(code)}</textarea>
+        <div class="c-actions"><button class="btn primary" data-c-run>运行检查</button><button class="btn ghost" data-c-reset>恢复初始代码</button></div>
+        <div class="c-result" data-c-result aria-live="polite">${result ? fmt(result) : "等待运行。可先读题目，再补全代码。"}</div>
+        <p class="c-disclaimer">这是教学用的受限代码结构检查器，不是完整 C 编译器；不会执行你输入的任意 C 程序。</p></div>`;
     } else {
       body = `<div class="subj-actions">
         <button class="btn primary" data-reveal="1">${revealed ? "已显示答案" : "显示答案与解析"}</button>
@@ -306,6 +314,19 @@
       const correct = letter === q.answer;
       if (handlers.onAnswer) handlers.onAnswer(correct, letter);
     }));
+    const cRun = area.querySelector("[data-c-run]");
+    if (cRun) cRun.addEventListener("click", () => {
+      const editor = area.querySelector("[data-c-editor]");
+      const resultBox = area.querySelector("[data-c-result]");
+      const code = editor.value;
+      const result = window.CPractice.check(q.codeTask, code);
+      STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { code, codeResult: result.message });
+      if (result.ok) { handleAnswer(q, true, "代码通过", area); resultBox.innerHTML = '<b class="c-pass">✓ 检查通过</b><br>' + fmt(result.message); }
+      else { resultBox.innerHTML = '<b class="c-fail">还没通过</b><br>' + fmt(result.message); }
+      saveStore();
+    });
+    const cReset = area.querySelector("[data-c-reset]");
+    if (cReset) cReset.addEventListener("click", () => { area.querySelector("[data-c-editor]").value = q.codeTask.starter || ""; area.querySelector("[data-c-result]").textContent = "已恢复初始代码，继续补全后运行。"; });
     const rev = area.querySelector("[data-reveal]");
     if (rev) rev.addEventListener("click", () => {
       STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { revealed: true });
