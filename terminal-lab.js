@@ -8,7 +8,7 @@
     "/var":{type:"dir"}, "/var/log":{type:"dir"}, "/var/log/syslog":{type:"file",data:"INFO boot complete\nWARN disk usage 72%\nERROR demo service failed\n"},
     "/tmp":{type:"dir"}, "/mnt":{type:"dir"}, "/opt":{type:"dir"}, "/opt/app":{type:"dir"}, "/opt/app/app.conf":{type:"file",data:"port=8080\nmode=demo\n"}
   };
-  let fs = clone(root), cwd="/home/student", history=[], taskIndex=0;
+  let fs = clone(root), cwd="/home/student", history=[], taskIndex=0, completedTasks={};
   const tasks = [
     {title:"任务 1：找出日志中的错误",desc:"在 /var/log/syslog 中搜索 error，忽略大小写并显示行号。",check:()=>history.some(x=>/grep\s+.*-i.*error.*\/var\/log\/syslog/i.test(x.cmd)),hint:"试试 grep -in 'error' /var/log/syslog"},
     {title:"任务 2：创建备份目录并复制配置",desc:"创建 /tmp/backup，然后把 /opt/app/app.conf 复制进去。",check:()=>history.some(x=>/mkdir\s+(-p\s+)?\/tmp\/backup/.test(x.cmd))&&history.some(x=>/cp\s+.*\/opt\/app\/app\.conf\s+\/tmp\/backup/.test(x.cmd)),hint:"mkdir -p /tmp/backup；cp 源文件 目标目录"},
@@ -62,8 +62,8 @@
     $("terminalLab").innerHTML='<div class="lab-grid"><div class="panel lab-task"><div class="chip">当前训练任务</div><h3>'+t.title+'</h3><p>'+t.desc+'</p><p class="muted">完成任务后会显示通过状态。遇到困难可以点提示。</p><button class="btn small ghost" id="labHint">给我提示</button><p id="labHintText" class="muted"></p><button class="btn small" id="labNext">下一任务</button><button class="btn small ghost" id="labReset">重置环境</button></div><div class="terminal-window"><div class="terminal-title">student@study-lab: '+esc(cwd)+' <span>SIMULATED SHELL</span></div><div id="terminalOutput" class="terminal-output" aria-live="polite"><div>Study Linux by doing. Type <b>help</b> to begin.</div></div><form id="terminalForm" class="terminal-form"><span>student@lab:$</span><input id="terminalInput" autocomplete="off" spellcheck="false" placeholder="输入命令，例如 ls -lah"><button class="btn small primary">执行</button></form></div></div>';
     $("labHint").onclick=()=>$("labHintText").textContent=t.hint;
     $("labNext").onclick=()=>{taskIndex=(taskIndex+1)%tasks.length;render();};
-    $("labReset").onclick=()=>{fs=clone(root);cwd="/home/student";history=[];render();};
-    $("terminalForm").onsubmit=e=>{e.preventDefault();const input=$("terminalInput"),cmd=input.value;const result=execute(cmd);history.push({cmd});const line=document.createElement("div");line.className="terminal-line";line.innerHTML='<span class="terminal-prompt">$ '+esc(cmd)+'</span><pre>'+esc(out(result))+'</pre>';$("terminalOutput").appendChild(line);input.value="";$("terminalOutput").scrollTop=$("terminalOutput").scrollHeight;if(t.check(cmd)){const ok=document.createElement("div");ok.className="lab-success";ok.textContent="✓ 任务达成！你可以进入下一任务。";$("terminalOutput").appendChild(ok);}};
+    $("labReset").onclick=()=>{fs=clone(root);cwd="/home/student";history=[];completedTasks={};render();};
+    $("terminalForm").onsubmit=e=>{e.preventDefault();const input=$("terminalInput"),cmd=input.value;const result=execute(cmd);history.push({cmd});const line=document.createElement("div");line.className="terminal-line";line.innerHTML='<span class="terminal-prompt">$ '+esc(cmd)+'</span><pre>'+esc(out(result))+'</pre>';$("terminalOutput").appendChild(line);input.value="";$("terminalOutput").scrollTop=$("terminalOutput").scrollHeight;if(t.check(cmd)&&!completedTasks[taskIndex]){completedTasks[taskIndex]=true;const ok=document.createElement("div");ok.className="lab-success";ok.textContent="✓ 任务达成！你可以进入下一任务。";$("terminalOutput").appendChild(ok);}};
   }
   let initialized=false;
   function ensure(){if(!initialized){initialized=true;render();}}
