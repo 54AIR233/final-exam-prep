@@ -25,7 +25,7 @@
     const cmd=raw.trim(); if(!cmd)return "";
     if(cmd==="clear"){ $("terminalOutput").innerHTML=""; return ""; }
     if(cmd==="help")return "支持命令：pwd, ls [-lah], cd, cat, head, tail, mkdir, touch, cp, mv, rm, grep, find, echo, whoami, id, uname, df, free, lsblk, ip, ping, ss, ps, systemctl, apt, chmod, history, clear, help\n提示：这是受限模拟器，不会执行真实系统命令。";
-    const parts=cmd.match(/"[^"]*"|'[^']*'|\S+/g)||[], args=parts.slice(1).map(x=>x.replace(/^['"]|['"]$/g,"")), name=parts[0];
+    let parts=cmd.match(/"[^"]*"|'[^']*'|\S+/g)||[];if(parts[0]==="sudo")parts=parts.slice(1);const args=parts.slice(1).map(x=>x.replace(/^['"]|['"]$/g,"")), name=parts[0];
     const pathArg=x=>norm(x||".");
     switch(name){
       case "pwd":return cwd;
@@ -51,7 +51,8 @@
       case "ps":return "PID USER  %CPU COMMAND\n1   root  0.0  systemd\n820 root  0.1  nginx";
       case "systemctl":return args[0]==="status"?"● "+(args[1]||"nginx")+".service - simulated service\n   Active: active (running)": "Simulated systemctl: "+args.join(" ")+" completed.";
       case "apt":return "模拟包管理器：命令格式已接收（不会联网或安装真实软件）。";
-      case "chmod":return "模拟权限已更新："+args.join(" ");
+      case "chmod":case "chown":case "usermod":case "useradd":case "groupadd":case "passwd":case "mount":case "umount":case "crontab":return "模拟操作已记录："+name+" "+args.join(" ");
+      case "tar":return args.includes("-t")?"nginx/\\nnginx/nginx.conf":"模拟 tar 操作已接收："+args.join(" ");
       case "history":return history.map((x,i)=>(i+1)+"  "+x.cmd).join("\n");
       default:return "bash: "+name+": command not found in this training simulator. 输入 help 查看支持命令。";
     }
