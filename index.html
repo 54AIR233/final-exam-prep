@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末冲刺 · 答题与解析</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">⚡</span><div><div class="brand-title">期末冲刺 · 答题与解析</div><div class="brand-sub">数据结构（开卷） · Linux 运维（闭卷）</div></div></div>
+    <nav class="nav" id="nav" aria-label="主要功能">
+      <button data-view="home" class="active">作战地图</button>
+      <button data-view="practice">刷题</button>
+      <button data-view="wrong">错题本 <em id="wrongBadge">0</em></button>
+      <button data-view="exam">模拟考</button>
+      <button data-view="cheat">速记卡</button>
+      <button data-view="manage">题库 / AI 扩展</button>
+    </nav>
+    <div class="top-stat" id="topStat"></div>
+  </header>
+
+  <main>
+    <!-- ========== 作战地图 ========== -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div>
+          <h1>期末复习</h1>
+          <p class="hero-sub">数据结构刚起步，先做基础题。每题都有解法和复习资料页码。</p>
+          <p class="hero-sub">共 <b id="totalCount">0</b> 题，答题进度保存在当前浏览器。</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" id="startFoundationBtn" type="button">开始数据结构基础练习</button>
+          <button class="btn" id="browseAllBtn" type="button">浏览全部题目</button>
+        </div>
+      </div>
+
+      <div class="exam-cards" id="examCards"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>复习优先级（照着做）</h2>
+          <ol class="steps" id="strategySteps"></ol>
+        </div>
+        <div class="panel">
+          <h2>本机学习进度</h2>
+          <div id="studyProgress" class="study-progress" aria-live="polite"></div>
+          <div id="progressSummary" class="progress-summary"></div>
+          <div class="quick-jump">
+            <button class="btn small" data-go="wrong">攻错题</button>
+            <button class="btn small" data-go="cheat">考前扫速记</button>
+            <button class="btn small ghost" id="resetProgressBtn">清空进度</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 刷题 ========== -->
+    <section id="view-practice" class="view">
+      <div class="filter-bar">
+        <div class="practice-filters">
+          <div class="filter-field filter-subject">
+            <span id="fSubjectLabel">科目</span>
+            <div class="seg" id="fSubject" role="group" aria-labelledby="fSubjectLabel"><button data-v="all" class="active">全部</button><button data-v="ds">数据结构</button><button data-v="linux">Linux</button></div>
+          </div>
+          <div class="filter-field">
+            <label for="fSet">范围</label>
+            <select id="fSet"><option value="all">全部题目</option><option value="foundation">数据结构基础</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="fType">题型</label>
+            <select id="fType"><option value="all">全部题型</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="fFreq">频率</label>
+            <select id="fFreq"><option value="all">全部</option><option value="3">仅高频(★★★)</option><option value="2">常考及以上</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="fPoint">考点</label>
+            <select id="fPoint"><option value="all">全部考点</option></select>
+          </div>
+          <div class="filter-field filter-search">
+            <label for="fSearch">搜索</label>
+            <input type="text" id="fSearch" placeholder="题干、答案或速记">
+          </div>
+        </div>
+        <div class="filter-row second">
+          <span id="practiceCount" class="muted">共 0 题</span>
+          <div class="spacer"></div>
+          <label class="chk"><input type="checkbox" id="fOnlyUnmastered"> 只练未掌握</label>
+          <label class="chk"><input type="checkbox" id="fShuffle"> 乱序</label>
+          <label class="chk focus-toggle"><input type="checkbox" id="fFocus"> 专注模式</label>
+          <button class="btn small ghost" id="clearFiltersBtn" type="button">清除筛选</button>
+          <button class="btn small" id="shuffleNowBtn">打乱题序</button>
+        </div>
+        <div class="practice-progress" aria-live="polite">
+          <div class="progress-track"><span id="practiceProgressFill" class="progress-fill"></span></div>
+          <span id="practiceProgressLabel" class="muted">本组已完成 0 / 0</span>
+        </div>
+      </div>
+      <div id="practiceArea"></div>
+    </section>
+
+    <!-- ========== 错题本 ========== -->
+    <section id="view-wrong" class="view">
+      <div class="section-head">
+        <div><h2>错题本</h2><p class="muted">答错的题自动收录，重做答对后移出。</p></div>
+        <div><button class="btn small" id="practiceWrongBtn">专攻错题</button><button class="btn small ghost" id="clearWrongBtn">清空错题本</button></div>
+      </div>
+      <div id="wrongArea"></div>
+    </section>
+
+    <!-- ========== 模拟考 ========== -->
+    <section id="view-exam" class="view">
+      <div class="section-head">
+        <div><h2>按真实题型分值模拟考</h2><p class="muted">按试卷结构抽题，客观题自动判分，主观题交卷后对照答案自评。</p></div>
+      </div>
+      <div id="examSetup" class="exam-setup"></div>
+      <div id="examArea"></div>
+    </section>
+
+    <!-- ========== 速记卡 ========== -->
+    <section id="view-cheat" class="view">
+      <div class="section-head">
+        <div><h2>考前速记卡</h2><p class="muted">按考点汇总每题的一句话速记与答案，考前 10 分钟扫一遍。</p></div>
+        <div class="seg" id="cheatSubject"><button data-v="all" class="active">全部</button><button data-v="ds">数据结构</button><button data-v="linux">Linux</button></div>
+      </div>
+      <input type="text" id="cheatSearch" placeholder="筛选考点或关键词">
+      <div id="cheatList" class="cheat-list"></div>
+    </section>
+
+    <!-- ========== 题库 / AI 扩展 ========== -->
+    <section id="view-manage" class="view">
+      <div class="grid-2">
+        <div class="panel">
+          <h2>让其他 AI 继续出题 / 给分析</h2>
+          <p>本项目题库与界面完全分离，其他 AI 可以在不改动网页的前提下增补题目：</p>
+          <ol class="steps">
+            <li>在 <code>bank/addons/</code> 新建 <code>.js</code> 文件，按 <code>bank/schema.md</code> 的字段 push 到 <code>window.EXAM_BANK_ADDONS</code>。</li>
+            <li>把文件名加入 <code>bank/addons/manifest.js</code> 的数组，刷新页面即自动加载。</li>
+            <li>跑 <code>python tools/validate_bank.py</code> 校验字段与答案合法性。</li>
+            <li>原始 5 份资料在 <code>docs/sources/</code>，交接说明见 <code>docs/AI_HANDOFF.md</code>。</li>
+          </ol>
+          <p class="muted">也可以直接用下方「临时导入」粘贴 JSON 追加题目（仅存本机本次会话，适合快速验证）。</p>
+        </div>
+        <div class="panel">
+          <h2>题库统计与工具</h2>
+          <div id="bankStats" class="bank-stats"></div>
+          <h3>临时导入题目（JSON 数组）</h3>
+          <textarea id="importText" rows="6" placeholder='[{"id":"ADD-001","subject":"ds","type":"single","point":"...","source":"...","freq":3,"difficulty":1,"stem":"...","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"A","analysis":"..."}]'></textarea>
+          <div class="row-actions">
+            <button class="btn small" id="importBtn">导入并校验</button>
+            <button class="btn small ghost" id="exportWrongBtn">导出错题为 JSON</button>
+          </div>
+          <div id="importMsg" class="muted"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 题库：主题库 + 扩展清单 -->
+<script src="bank/ds.js"></script>
+<script src="bank/linux.js"></script>
+<script src="bank/questions.js"></script>
+<script src="bank/addons/manifest.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
