@@ -72,6 +72,7 @@
     if (v === "exam") renderExamSetup();
     if (v === "cheat") renderCheat();
     if (v === "manage") renderManage();
+    if (v === "terminal" && window.TerminalLab) window.TerminalLab.ensure();
     updateBadges();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -264,6 +265,7 @@
       body += `<div class="answer-box"><div class="lbl">标准答案</div><div class="answer-content">${fmt(q.answer)}</div></div>`;
       body += `<div class="answer-box analysis-box"><div class="lbl">解析 / 答题要点</div><div class="answer-content">${fmt(q.analysis)}</div></div>`;
       if (q.quick) body += `<div class="answer-box quick-box"><div class="lbl">速记 / 开卷定位</div><div class="answer-content">${fmt(q.quick)}</div></div>`;
+      if (window.StudyExtras) body += window.StudyExtras.render(q, true);
     }
 
     const starred = STORE.starred.includes(q.id);
@@ -298,6 +300,7 @@
   }
 
   function bindCardEvents(area, q, handlers) {
+    if (window.StudyExtras) window.StudyExtras.bind(area);
     area.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => {
       const letter = b.dataset.choice;
       const correct = letter === q.answer;
@@ -581,6 +584,13 @@
 
   // ---------- 事件绑定 ----------
   function bindGlobal() {
+    window.addEventListener("study-related-practice", e => {
+      resetPracticeFilters(); choosePracticeSubject(e.detail.subject); $("fPoint").value = e.detail.point;
+      practiceIdx = 0; switchView("practice");
+    });
+    window.addEventListener("study-related-cheat", e => {
+      $("cheatSearch").value = e.detail.query; switchView("cheat");
+    });
     $("nav").addEventListener("click", e => {
       const b = e.target.closest("button[data-view]");
       if (b) switchView(b.dataset.view);
