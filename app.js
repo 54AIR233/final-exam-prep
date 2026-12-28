@@ -506,7 +506,7 @@
     const cur = items[exam.idx];
     const q = BY_ID[cur.id];
     const nav = items.map((it, i) => `<button class="${i === exam.idx ? "cur" : ""} ${it.answered != null || it.revealed ? "done" : ""}" data-jump="${i}">${i + 1}</button>`).join("");
-    const saved = { choice: cur.answered, revealed: cur.revealed, verdict: cur.grade };
+    const saved = { choice: cur.answered, revealed: cur.revealed, verdict: cur.grade, draft: cur.draft || STORE.answers[q.id]?.draft || "" };
     area.innerHTML = `<div class="exam-timer"><span>模拟考 · ${SUBJ_NAME[exam.subject]}</span><span class="clock" id="examClock">${fmtClock(exam.seconds)}</span>
       <span class="muted">共 ${items.length} 题 / ${exam.totalScore} 分</span><span class="spacer"></span>
       <button class="btn small primary" id="submitExamBtn">交卷并看解析</button><button class="btn small ghost" id="quitExamBtn">退出</button></div>
@@ -527,6 +527,23 @@
       if (cur.grade) STORE.wrong = STORE.wrong.filter(x => x !== q.id);
       saveStore(); updateBadges(); renderExamRunning();
     }));
+    const examDraft = card.querySelector("[data-draft]");
+    if (examDraft) examDraft.addEventListener("input", () => {
+      cur.draft = examDraft.value;
+      STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { draft: examDraft.value });
+      const status = card.querySelector("[data-draft-status]");
+      if (status) status.textContent = "已保存 · " + new Date().toLocaleTimeString();
+      saveStore();
+    });
+    const examDraftClear = card.querySelector("[data-draft-clear]");
+    if (examDraftClear) examDraftClear.addEventListener("click", () => {
+      if (!confirm("确定清空这道题的草稿？")) return;
+      cur.draft = "";
+      STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { draft: "" });
+      saveStore();
+      const editor = card.querySelector("[data-draft]");
+      if (editor) editor.value = "";
+    });
     const rev = card.querySelector("[data-reveal]");
     if (rev) rev.addEventListener("click", () => { cur.revealed = true; renderExamRunning(); });
     card.querySelectorAll("[data-grade]").forEach(b => b.addEventListener("click", () => {
