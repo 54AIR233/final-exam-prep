@@ -11,7 +11,7 @@
 - **速记卡**：按考点汇总口诀与开卷定位
 - **抄书押题**：22 项可勾选抄写清单、打印抄写卡、别抄清单、考场执行顺序（`#copyplan`）
 - **教材划重点**：教材 8 章必看/可跳页码索引 + 课件定位、勾选折角、打印（`#textbook`）
-- **题库 / AI 扩展**：统计、临时导入 JSON、AI 接手说明
+- **题库 / AI 扩展**：统计、临时导入 JSON、学习进度导出/导入、AI 接手说明
 
 题库共 **185 题**（数据结构 89 + Linux 96），全部来自复习资料，每题带解析、来源定位、速记口径。
 
@@ -42,6 +42,10 @@ git remote add origin https://github.com/<用户名>/<仓库名>.git
 git push -u origin main
 ```
 再在仓库 Settings → Pages 开启即可。也可直接用 GitHub Actions（`.github/workflows/deploy.yml` 已配好，push 后自动部署）。
+
+### 迁移学习进度
+
+localStorage 按域名隔离：本地 `file://` 的刷题记录、错题、抄书勾选、教材折角不会自动带到 `github.io`。在旧站点「题库 / AI 扩展 → 导出进度」，到新站点「导入进度」即可无缝恢复。
 
 ### 「云改」怎么用
 

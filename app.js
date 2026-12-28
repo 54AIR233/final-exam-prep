@@ -690,6 +690,35 @@
       a.click();
       URL.revokeObjectURL(a.href);
     });
+    $("exportProgressBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(STORE, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "期末冲刺-学习进度.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    $("importProgressBtn").addEventListener("click", () => $("importProgressFile").click());
+    $("importProgressFile").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || typeof data !== "object" || !data.answers) throw new Error("不是有效的进度文件");
+          STORE = Object.assign({ answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: [], tbChecked: [] }, data);
+          saveStore(); updateBadges();
+          $("importMsg").textContent = "进度导入成功，已恢复到本机。";
+          $("importMsg").style.color = "var(--green)";
+        } catch (err) {
+          $("importMsg").textContent = "进度导入失败：" + err.message;
+          $("importMsg").style.color = "var(--red)";
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
     // 键盘快捷键
     document.addEventListener("keydown", e => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;

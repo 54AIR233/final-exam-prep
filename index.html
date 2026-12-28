@@ -187,6 +187,13 @@
             <button class="btn small" id="importBtn">导入并校验</button>
             <button class="btn small ghost" id="exportWrongBtn">导出错题为 JSON</button>
           </div>
+          <h3>学习进度备份（换设备 / 迁到 GitHub Pages 时用）</h3>
+          <p class="muted">答题记录、错题、掌握标记、抄书勾选、教材折角都存本机浏览器。换域名或换设备前先导出，在新站点导入即可无缝恢复。</p>
+          <div class="row-actions">
+            <button class="btn small" id="exportProgressBtn">导出进度</button>
+            <button class="btn small" id="importProgressBtn">导入进度</button>
+            <input type="file" id="importProgressFile" accept=".json" style="display:none">
+          </div>
           <div id="importMsg" class="muted"></div>
         </div>
       </div>
