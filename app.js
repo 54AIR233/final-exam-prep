@@ -321,7 +321,7 @@
       const code = editor.value;
       const result = window.CPractice.check(q.codeTask, code);
       STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { code, codeResult: result.message });
-      if (result.ok) { handleAnswer(q, true, "代码通过", area); resultBox.innerHTML = '<b class="c-pass">✓ 检查通过</b><br>' + fmt(result.message); }
+      if (result.ok) { handleAnswer(q, true, "代码通过", area); saveStore(); handlers.rerender(); return; }
       else { resultBox.innerHTML = '<b class="c-fail">还没通过</b><br>' + fmt(result.message); }
       saveStore();
     });
