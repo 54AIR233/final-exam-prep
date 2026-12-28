@@ -1,0 +1,43 @@
+name: Validate learning lab
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "app.js"
+      - "learning.js"
+      - "terminal-lab.js"
+      - "styles.css"
+      - ".github/workflows/validate-learning-lab.yml"
+  push:
+    branches: [feature/linux-terminal-and-learning-guides]
+    paths:
+      - "index.html"
+      - "app.js"
+      - "learning.js"
+      - "terminal-lab.js"
+      - "styles.css"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check learning.js
+          node --check terminal-lab.js
+      - name: Check required page wiring
+        run: |
+          grep -q 'id="view-terminal"' index.html
+          grep -q 'src="learning.js"' index.html
+          grep -q 'src="terminal-lab.js"' index.html
+          grep -q 'StudyExtras.render' app.js
