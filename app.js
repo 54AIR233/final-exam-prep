@@ -263,7 +263,13 @@
         <div class="draft-foot"><span data-draft-status>草稿已自动保存</span><button class="btn small ghost" data-draft-clear>清空草稿</button></div>
       </div>`;
       if (isLinuxOp) body += `<div class="linux-lab-inline">
-        <div class="draft-head"><b>真实 Linux 环境</b><span>独立浏览器标签页</span></div>
+        <div class="inline-terminal">
+        <div class="draft-head"><b>题目内命令行（基础模拟）</b><span data-linux-prompt>student@study-lab:/home/student$</span></div>
+        <div class="inline-terminal-output" data-linux-output aria-live="polite">输入命令后回车。此终端与下方真实 Linux 环境分开。</div>
+        <form class="inline-terminal-form" data-linux-command-form><input data-linux-command autocomplete="off" spellcheck="false" placeholder="例如：ls -lah /var/log"><button class="btn small primary">执行</button></form>
+        <p class="c-disclaimer">此处复用站内虚拟文件系统，适合练命令顺序；它不是 Bash，未实现的参数和系统行为可能与发行版不同。需要严谨验证请使用真实 Linux 环境。</p>
+      </div>
+      <div class="draft-head"><b>真实 Linux 环境</b><span>独立浏览器标签页</span></div>
         <p>本题可以在真实 Linux 用户态环境中操作。打开后按题目要求执行命令，再回到本页整理最终答案。该环境与本题评分暂不自动联动。</p>
         <a class="btn small primary" href="https://webvm.io/" target="_blank" rel="noopener noreferrer">打开 WebVM Linux 实验环境 ↗</a>
         <p class="c-disclaimer">WebVM 在浏览器内运行隔离的 Linux 环境；首次加载可能较慢。不要在其中输入个人密码或处理真实敏感数据。</p>
@@ -341,7 +347,28 @@
     });
     const cReset = area.querySelector("[data-c-reset]");
     if (cReset) cReset.addEventListener("click", () => { area.querySelector("[data-c-editor]").value = q.codeTask.starter || ""; area.querySelector("[data-c-result]").textContent = "已恢复初始代码，继续补全后运行。"; });
+    const linuxForm = area.querySelector("[data-linux-command-form]");
+    if (linuxForm) linuxForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const input = linuxForm.querySelector("[data-linux-command]");
+      const output = area.querySelector("[data-linux-output]");
+      const prompt = area.querySelector("[data-linux-prompt]");
+      const command = input.value.trim();
+      if (!command) return;
+      const result = window.TerminalLab ? window.TerminalLab.runCommand(command) : "模拟终端尚未加载";
+      const row = document.createElement("div");
+      row.className = "inline-terminal-row";
+      const cmd = document.createElement("b");
+      cmd.textContent = (window.TerminalLab ? window.TerminalLab.getPrompt() : "$") + " " + command;
+      const res = document.createElement("pre");
+      res.textContent = result || "";
+      row.appendChild(cmd); row.appendChild(res); output.appendChild(row);
+      input.value = "";
+      if (prompt && window.TerminalLab) prompt.textContent = window.TerminalLab.getPrompt();
+      output.scrollTop = output.scrollHeight;
+    });
     const draftEditor = area.querySelector("[data-draft]");
+
     if (draftEditor) {
       draftEditor.addEventListener("input", () => {
         STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { draft: draftEditor.value });
