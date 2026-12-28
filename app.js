@@ -254,9 +254,22 @@
         <div class="c-result" data-c-result aria-live="polite">${result ? fmt(result) : "等待运行。可先读题目，再补全代码。"}</div>
         <p class="c-disclaimer">这是教学用的受限代码结构检查器，不是完整 C 编译器；不会执行你输入的任意 C 程序。</p></div>`;
     } else {
-      body = `<div class="subj-actions">
+      const draft = saved.draft || "";
+      const isLinuxOp = q.subject === "linux" && q.type === "op";
+      body = `<div class="draft-board">
+        <div class="draft-head"><b>${isLinuxOp ? "命令与配置草稿板" : "解题草稿板"}</b><span>自动保存到本机 · 不计入正式答案</span></div>
+        <textarea class="draft-editor" data-draft placeholder="${isLinuxOp ? "先按步骤写命令、配置文件内容和验证方法……" : "在这里列步骤、画逻辑、写伪代码或计算过程……"}">${esc(draft)}</textarea>
+        <div class="draft-foot"><span data-draft-status>草稿已自动保存</span><button class="btn small ghost" data-draft-clear>清空草稿</button></div>
+      </div>`;
+      if (isLinuxOp) body += `<div class="linux-lab-inline">
+        <div class="draft-head"><b>真实 Linux 环境</b><span>独立浏览器标签页</span></div>
+        <p>本题可以在真实 Linux 用户态环境中操作。打开后按题目要求执行命令，再回到本页整理最终答案。该环境与本题评分暂不自动联动。</p>
+        <a class="btn small primary" href="https://webvm.io/" target="_blank" rel="noopener noreferrer">打开 WebVM Linux 实验环境 ↗</a>
+        <p class="c-disclaimer">WebVM 在浏览器内运行隔离的 Linux 环境；首次加载可能较慢。不要在其中输入个人密码或处理真实敏感数据。</p>
+      </div>`;
+      body += `<div class="subj-actions">
         <button class="btn primary" data-reveal="1">${revealed ? "已显示答案" : "显示答案与解析"}</button>
-        <span class="muted" style="align-self:center">主观题先在纸上/心里作答，再对照答案自评</span>
+        <span class="muted" style="align-self:center">先独立写出步骤，再对照答案自评</span>
       </div>`;
       if (revealed) {
         body += `<div class="subj-actions">
@@ -327,6 +340,23 @@
     });
     const cReset = area.querySelector("[data-c-reset]");
     if (cReset) cReset.addEventListener("click", () => { area.querySelector("[data-c-editor]").value = q.codeTask.starter || ""; area.querySelector("[data-c-result]").textContent = "已恢复初始代码，继续补全后运行。"; });
+    const draftEditor = area.querySelector("[data-draft]");
+    if (draftEditor) {
+      draftEditor.addEventListener("input", () => {
+        STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { draft: draftEditor.value });
+        const status = area.querySelector("[data-draft-status]");
+        if (status) status.textContent = "已保存 · " + new Date().toLocaleTimeString();
+        saveStore();
+      });
+    }
+    const draftClear = area.querySelector("[data-draft-clear]");
+    if (draftClear) draftClear.addEventListener("click", () => {
+      if (!confirm("确定清空这道题的草稿？")) return;
+      STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { draft: "" });
+      saveStore();
+      const editor = area.querySelector("[data-draft]");
+      if (editor) editor.value = "";
+    });
     const rev = area.querySelector("[data-reveal]");
     if (rev) rev.addEventListener("click", () => {
       STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { revealed: true });
