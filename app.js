@@ -251,6 +251,7 @@
       body = `<div class="c-practice"><div class="c-practice-head"><b>⌨ C 代码练习区</b><span>编辑代码后点击运行检查</span></div>
         <p>${fmt(q.codeTask.instruction)}</p><textarea class="c-editor" data-c-editor spellcheck="false" autocapitalize="off">${esc(code)}</textarea>
         <div class="c-actions"><button class="btn primary" data-c-run>运行检查</button><button class="btn ghost" data-c-reset>恢复初始代码</button></div>
+        <div class="c-actions"><a class="btn small" href="https://geekychris.github.io/lab/playground/c-basics/" target="_blank" rel="noopener noreferrer">打开浏览器 C 编译器 ↗</a><span class="c-disclaimer">把代码复制到编译器，可真实编译运行；首次加载工具链可能需要下载。</span></div>
         <div class="c-result" data-c-result aria-live="polite">${result ? fmt(result) : "等待运行。可先读题目，再补全代码。"}</div>
         <p class="c-disclaimer">这是教学用的受限代码结构检查器，不是完整 C 编译器；不会执行你输入的任意 C 程序。</p></div>`;
     } else {
