@@ -239,3 +239,11 @@ textarea{width:100%;resize:vertical}
 .draft-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .linux-lab-inline p{font-size:13px;line-height:1.6}
 .linux-lab-inline .btn{display:inline-flex;text-decoration:none;align-items:center}
+
+
+.inline-terminal{margin:12px 0;padding:12px;border:1px solid #34465c;border-radius:10px;background:#0c1118;color:#dce8f7}
+.inline-terminal .draft-head{color:#8fd7a5}
+.inline-terminal .draft-head span{font:11px ui-monospace,monospace;color:#9bb0c7}
+.inline-terminal-output{height:180px;overflow:auto;padding:9px 0;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.inline-terminal-row{margin-bottom:8px}.inline-terminal-row b{display:block;color:#8fd7a5;overflow-wrap:anywhere}.inline-terminal-row pre{margin:3px 0 0;white-space:pre-wrap;font:inherit;color:#d7e2ef}
+.inline-terminal-form{display:flex;gap:8px}.inline-terminal-form input{flex:1;min-width:0;background:#141d29;border:1px solid #34465c;color:#fff;font:12px ui-monospace,monospace}
