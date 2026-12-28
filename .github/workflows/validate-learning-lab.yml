@@ -19,6 +19,9 @@ on:
       - "app.js"
       - "learning.js"
       - "terminal-lab.js"
+      - "c-lab.js"
+      - "bank/addons/*.js"
+      - "bank/addons/manifest.js"
       - "styles.css"
       - ".github/workflows/validate-learning-lab.yml"
   workflow_dispatch:
