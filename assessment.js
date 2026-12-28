@@ -82,19 +82,25 @@
   }
   function init() {
     var nav = $("nav");
-    if (!nav || $("view-assessment")) return;
-    var button = document.createElement("button");
-    button.dataset.view = "assessment"; button.textContent = "评测分析"; nav.appendChild(button);
-    var section = document.createElement("section");
-    section.id = "view-assessment"; section.className = "view";
-    section.innerHTML = '<div class="section-head"><div><h2>学习评测与强弱项分析</h2><p class="muted">根据本机练习记录，找出优先补强的考点，并一键生成专项练习。</p></div><button class="btn small" id="assessmentRefresh">刷新分析</button></div><div id="assessmentContent"></div>';
-    $("view-manage").parentNode.appendChild(section);
-    button.addEventListener("click", function () {
-      Array.prototype.forEach.call(document.querySelectorAll(".view"), function (v) { v.classList.toggle("active", v === section); });
-      Array.prototype.forEach.call(nav.querySelectorAll("button[data-view]"), function (b) { b.classList.toggle("active", b === button); });
-      render();
-    });
-    $("assessmentRefresh").addEventListener("click", render);
+    if (!nav) return;
+    var button = nav.querySelector('button[data-view="assessment"]');
+    if (!button) {
+      button = document.createElement("button");
+      button.dataset.view = "assessment";
+      button.textContent = "评测分析";
+      nav.appendChild(button);
+    }
+    var section = $("view-assessment");
+    if (!section) {
+      section = document.createElement("section");
+      section.id = "view-assessment";
+      section.className = "view";
+      section.innerHTML = '<div class="section-head"><div><h2>学习评测与强弱项分析</h2><p class="muted">根据本机练习记录，找出优先补强的考点，并一键生成专项练习。</p></div><button class="btn small" id="assessmentRefresh">刷新分析</button></div><div id="assessmentContent"></div>';
+      $("view-manage").parentNode.appendChild(section);
+    }
+    button.addEventListener("click", render);
+    var refresh = $("assessmentRefresh");
+    if (refresh) refresh.addEventListener("click", render);
     window.addEventListener("storage", function (e) { if (e.key === KEY && section.classList.contains("active")) render(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
