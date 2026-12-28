@@ -32,15 +32,83 @@
       case "whoami":return "student";
       case "id":return "uid=1000(student) gid=1000(student) groups=1000(student),27(sudo)";
       case "uname":return args.includes("-a")?"Linux study-lab 6.8.0 x86_64 GNU/Linux":"Linux";
-      case "ls":{let p=".";const opts=args.filter(x=>x.startsWith("-"));const target=args.find(x=>!x.startsWith("-"));p=pathArg(target);if(!exists(p))return "ls: cannot access '"+p+"': No such file or directory";if(exists(p).type!=="dir")return p.split("/").pop();return children(p).map(x=>x.split("/").pop()+(fs[x].type==="dir"?"/":"")).join("  ")||"(empty)";}
+      case "ls":{
+        const opts=args.filter(x=>x.startsWith("-")).join("");
+        const target=args.find(x=>!x.startsWith("-"));
+        const p=pathArg(target);
+        if(!exists(p))return "ls: cannot access '"+p+"': No such file or directory";
+        if(exists(p).type!=="dir")return p.split("/").pop();
+        let items=children(p).filter(x=>opts.includes("a")||!x.split("/").pop().startsWith("."));
+        if(opts.includes("l")){
+          return items.map(x=>{
+            const n=x.split("/").pop(),isDir=fs[x].type==="dir";
+            const size=isDir?4096:(fs[x].data||"").length;
+            const shown=opts.includes("h")?(size>=1024?(size/1024).toFixed(1)+"K":size+"B"):String(size);
+            return (isDir?"drwxr-xr-x":"-rw-r--r--")+" 1 student student "+shown+" Jan 01 00:00 "+n+(isDir?"/":"");
+          }).join("\n")||"total 0";
+        }
+        return items.map(x=>x.split("/").pop()+(fs[x].type==="dir"?"/":"")).join("  ")||"(empty)";
+      }
       case "cd":{const p=pathArg(args[0]||"/home/student");if(!exists(p)||exists(p).type!=="dir")return "bash: cd: "+(args[0]||"~")+": No such directory";cwd=p;return "";}
-      case "cat":case "head":case "tail":{const p=pathArg(args.find(x=>!x.startsWith("-")));if(!exists(p)||exists(p).type!=="file")return name+": "+p+": No such file";let lines=fs[p].data.split("\n");if(name==="head")lines=lines.slice(0,5);if(name==="tail")lines=lines.slice(-5);return lines.join("\n");}
-      case "mkdir":{const p=pathArg(args[args.length-1]);if(exists(p))return "mkdir: cannot create directory: File exists";if(!exists(p.slice(0,p.lastIndexOf("/"))||"/"))return "mkdir: parent directory does not exist (try -p)";fs[p]={type:"dir"};return "";}
+      case "cat":case "head":case "tail":{
+        const p=pathArg(args.find(x=>!x.startsWith("-")&&!/^\d+$/.test(x)));
+        if(!exists(p)||exists(p).type!=="file")return name+": "+p+": No such file";
+        let lines=fs[p].data.replace(/\n$/,"").split("\n");
+        const ni=args.indexOf("-n"),n=ni>=0?Math.max(0,Number(args[ni+1])||10):5;
+        if(name==="head")lines=lines.slice(0,n);
+        if(name==="tail")lines=lines.slice(-n);
+        return lines.join("\n");
+      }
+      case "mkdir":{
+        const recursive=args.includes("-p");
+        const p=pathArg(args.filter(x=>!x.startsWith("-")).pop());
+        if(exists(p))return recursive?"":"mkdir: cannot create directory: File exists";
+        const bits=p.split("/").filter(Boolean);let cur="";
+        for(let i=0;i<bits.length;i++){
+          cur+="/"+bits[i];
+          if(!exists(cur)){
+            if(i<bits.length-1&&!recursive)return "mkdir: parent directory does not exist (try -p)";
+            fs[cur]={type:"dir"};
+          }else if(fs[cur].type!=="dir")return "mkdir: "+cur+": Not a directory";
+        }
+        return "";
+      }
       case "touch":{const p=pathArg(args[0]);if(!exists(p))fs[p]={type:"file",data:""};return "";}
-      case "cp":case "mv":{const src=pathArg(args[args.length-2]),dst=pathArg(args[args.length-1]);if(!exists(src))return name+": cannot stat '"+src+"': No such file";const target=exists(dst)?.type==="dir"?dst+"/"+src.split("/").pop():dst;fs[target]=clone(fs[src]);if(name==="mv")delete fs[src];return "";}
+      case "cp":case "mv":{
+        const vals=args.filter(x=>!x.startsWith("-"));
+        const src=pathArg(vals[0]),dst=pathArg(vals[1]);
+        if(!exists(src))return name+": cannot stat '"+src+"': No such file";
+        const recursive=args.some(x=>x.includes("r")||x.includes("a"));
+        if(fs[src].type==="dir"&&!recursive)return name+": omitting directory '"+src+"'";
+        const target=exists(dst)?.type==="dir"?dst+"/"+src.split("/").pop():dst;
+        const entries=Object.keys(fs).filter(k=>k===src||k.startsWith(src+"/"));
+        if(fs[src].type==="dir"){
+          entries.forEach(k=>{const suffix=k.slice(src.length);fs[target+suffix]=clone(fs[k]);});
+        }else fs[target]=clone(fs[src]);
+        if(name==="mv")entries.forEach(k=>delete fs[k]);
+        return "";
+      }
       case "rm":{const p=pathArg(args[args.length-1]);if(!exists(p))return "rm: cannot remove '"+p+"': No such file";if(fs[p].type==="dir"&&children(p).length&&!args.some(x=>x.includes("r")))return "rm: cannot remove '"+p+"': Is a directory";Object.keys(fs).filter(k=>k===p||k.startsWith(p+"/")).forEach(k=>delete fs[k]);return "";}
-      case "grep":{const pattern=args.find(x=>!x.startsWith("-")&&x!=="grep"),file=args[args.length-1],p=pathArg(file);if(!exists(p)||exists(p).type!=="file")return "grep: file not found";const re=new RegExp(pattern||"","i");return fs[p].data.split("\n").map((line,i)=>({line,n:i+1})).filter(x=>re.test(x.line)).map(x=>(args.some(a=>a.includes("n"))?x.n+":":"")+x.line).join("\n")||"";}
-      case "find":return Object.keys(fs).filter(p=>p.startsWith(pathArg(args[0]||"."))).join("\n");
+      case "grep":{
+        const flags=args.filter(x=>x.startsWith("-")).join("");
+        const vals=args.filter(x=>!x.startsWith("-"));
+        const file=vals[vals.length-1],pattern=vals.slice(0,-1).join(" ");
+        const p=pathArg(file);
+        if(!exists(p)||exists(p).type!=="file")return "grep: "+p+": No such file or directory";
+        let re;try{re=new RegExp(pattern,flags.includes("i")?"i":"");}catch(e){return "grep: invalid regular expression";}
+        return fs[p].data.split("\n").map((line,i)=>({line,n:i+1,match:re.test(line)}))
+          .filter(x=>flags.includes("v")?!x.match:x.match)
+          .map(x=>(flags.includes("n")?x.n+":":"")+x.line).join("\n");
+      }
+      case "find":{
+        const base=pathArg(args.find(x=>!x.startsWith("-"))||".");
+        if(!exists(base))return "find: '"+base+"': No such file or directory";
+        let results=Object.keys(fs).filter(p=>p===base||p.startsWith(base==="/" ? "/" : base+"/"));
+        const ni=args.indexOf("-name"),ti=args.indexOf("-type");
+        if(ni>=0){const pattern=(args[ni+1]||"").replace(/^['"]|['"]$/g,"").replace(/\./g,"\\.").replace(/\*/g,".*");const re=new RegExp("^"+pattern+"$");results=results.filter(p=>re.test(p.split("/").pop()));}
+        if(ti>=0)results=results.filter(p=>fs[p].type===(args[ti+1]==="d"?"dir":"file"));
+        return results.sort().join("\n");
+      }
       case "echo":{const text=args.join(" ");const m=cmd.match(/^(?:echo)\s+(.+?)\s*(>>|>)\s*(.+)$/);if(m){const p=pathArg(m[3]),v=m[1].replace(/^['"]|['"]$/g,"");if(!exists(p))fs[p]={type:"file",data:""};fs[p].data=m[2]===">>"?fs[p].data+v+"\n":v+"\n";return "";}return text;}
       case "df":return "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        40G   18G   22G  45% /\n/dev/sdb1       100G   12G   88G  12% /mnt/data";
       case "free":return "              total   used   free  available\nMem:           8Gi   2.1Gi  4.8Gi    5.4Gi\nSwap:          2Gi      0B    2Gi";
@@ -49,7 +117,12 @@
       case "ping":return "PING demo: simulated replies; 4 packets transmitted, 4 received, 0% packet loss";
       case "ss":return "State  Recv-Q Send-Q Local Address:Port\nLISTEN 0      128    0.0.0.0:22\nLISTEN 0      511    0.0.0.0:80";
       case "ps":return "PID USER  %CPU COMMAND\n1   root  0.0  systemd\n820 root  0.1  nginx";
-      case "systemctl":return args[0]==="status"?"● "+(args[1]||"nginx")+".service - simulated service\n   Active: active (running)": "Simulated systemctl: "+args.join(" ")+" completed.";
+      case "systemctl":{
+        const action=args[0],service=(args[1]||"").replace(/\.service$/,"");
+        if(action==="status")return "● "+service+".service - simulated service\n   Active: active (running)\n   Loaded: loaded (/lib/systemd/system/"+service+".service)";
+        if(["start","stop","restart","enable","disable","enable --now"].includes(action))return "模拟 systemd：已记录 "+args.join(" ")+"（不会改变真实系统服务）";
+        return "systemctl: unsupported action in simulator";
+      }
       case "apt":return "模拟包管理器：命令格式已接收（不会联网或安装真实软件）。";
       case "chmod":case "chown":case "usermod":case "useradd":case "groupadd":case "passwd":case "mount":case "umount":case "crontab":return "模拟操作已记录："+name+" "+args.join(" ");
       case "tar":return args.includes("-t")?"nginx/\\nnginx/nginx.conf":"模拟 tar 操作已接收："+args.join(" ");
