@@ -1,7 +1,8 @@
 # AI 交接说明：继续完善出题 / 给应试分析
 
 > **合并版说明（2026-12-29）**：本仓库 `54AIR233/final-exam-prep-full` = 原 main 全部功能 + 抄书押题/教材划重点/进度迁移/课件资料。题库 **259 题**（主题库 185 + 扩展题库 74），`docs/sources/` 含 14 份原始资料（含教材官方样章 + 8 章电子课件）。在线 Pages：https://54AIR233.github.io/final-exam-prep-full/ 。原仓库 `54AIR233/final-exam-prep` 的 `main` 是另一个 AI 的版本，勿互相覆盖。下方「172 题」等旧数据仅指主题库历史，以实际 `python tools/validate_bank.py` 输出为准。
-> 我方独有策略文档：`docs/抄书押题策略.md`、`docs/教材划重点_梁海英李倩第三版.md`；数据文件 `bank/copy-plan.js`、`bank/textbook-map.js`。换电脑/换 AI 接手先读这两份。
+> 我方独有策略文档：`docs/抄书押题策略.md`、`docs/教材划重点_梁海英李倩第三版.md`、`docs/教材勾画清单.md`；数据文件 `bank/copy-plan.js`、`bank/textbook-map.js`、`bank/highlight-map.js`。换电脑/换 AI 接手先读这些。
+> 已知口径冲突：教材课件 8.6 表把「直接选择排序」标为稳定，复习资料 PPT 题25/31 口径为不稳定，考试按复习资料答「不稳定」；`bank/highlight-map.js` 已标注。
 
 **给下一位 AI：** 这个项目是李超（成都文理学院 25 级计科）的期末冲刺复习网站。目标只有一个：**最少时间、最简单、最省精力，笔试拿最高分**。用户 Linux 有部分基础，数据结构是 C 语言且开卷，两科都是笔试。
 

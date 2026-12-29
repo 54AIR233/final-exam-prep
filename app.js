@@ -23,9 +23,9 @@
   function loadStore() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || "{}");
-      return Object.assign({ answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: [], tbChecked: [] }, s);
+      return Object.assign({ answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: [], tbChecked: [], hlChecked: [] }, s);
     } catch (e) {
-      return { answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: [], tbChecked: [] };
+      return { answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: [], tbChecked: [], hlChecked: [] };
     }
   }
   function saveStore() {
@@ -74,6 +74,7 @@
     if (v === "manage") renderManage();
     if (v === "copyplan") renderCopyPlan();
     if (v === "textbook") renderTextbook();
+    if (v === "highlight") renderHighlight();
     if (v === "terminal" && window.TerminalLab) window.TerminalLab.ensure();
     updateBadges();
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -730,6 +731,46 @@
     $("tbGet").textContent = m.getAnswer;
   }
 
+  // ---------- 勾画教材 ----------
+  function renderHighlight() {
+    const m = window.HIGHLIGHT_MAP;
+    if (!m) return;
+    STORE.hlChecked = STORE.hlChecked || [];
+    $("hlBook").textContent = m.book;
+    $("hlIntro").textContent = m.intro;
+    const all = m.chapters.reduce((a, c) => a.concat(c.items), []);
+    const must = all.filter(x => x.star === 3);
+    const done = all.filter(x => STORE.hlChecked.includes(x.id)).length;
+    $("hlProgress").textContent = `已画 ${done} / ${all.length} 条`;
+    $("hlSummary").innerHTML = `
+      <div class="pstat"><div class="n">${all.length} 条</div><div class="l">逐考点勾画项</div></div>
+      <div class="pstat"><div class="n">${must.length} 条</div><div class="l">★ 必画（主观题）</div></div>
+      <div class="pstat"><div class="n">8 章</div><div class="l">第4章整章跳过</div></div>
+      <div class="pstat"><div class="n">100%</div><div class="l">原文核对自课件</div></div>`;
+    $("hlChapters").innerHTML = m.chapters.map(c => `<div class="cp-tier">
+      <h2>${esc(c.ch)} <span class="chip ${c.level.indexOf("跳过") !== -1 ? "" : "freq3"}" style="margin-left:8px">${esc(c.level)}</span> <span class="dim" style="font-weight:400">${esc(c.pages)}</span></h2>
+      ${c.items.map(it => {
+        const checked = STORE.hlChecked.includes(it.id);
+        const star = it.star === 3 ? "★" : (it.star === 2 ? "☆" : "—");
+        return `<div class="cp-item ${checked ? "done" : ""}" data-hlid="${esc(it.id)}">
+          <div class="cp-head">
+            <input type="checkbox" class="cp-check" data-hl="${esc(it.id)}" ${checked ? "checked" : ""}>
+            <span class="cp-title">${star} ${esc(it.point)}</span>
+            <span class="cp-ppt">教材 ${esc(it.book)} ｜ ${esc(it.slide)} ｜ ${esc(it.exam)}</span>
+          </div>
+          <div class="cp-body"><b style="color:#ffd98a">画：</b>${fmt(it.mark)}</div>
+          ${it.conflict ? `<div class="cp-note" style="margin:8px 0 0;border-left-color:var(--red)">${fmt(it.conflict)}</div>` : ""}
+        </div>`;
+      }).join("")}
+    </div>`).join("");
+    $("hlChapters").querySelectorAll("[data-hl]").forEach(cb => cb.addEventListener("change", () => {
+      const id = cb.dataset.hl;
+      if (cb.checked) { if (!STORE.hlChecked.includes(id)) STORE.hlChecked.push(id); }
+      else STORE.hlChecked = STORE.hlChecked.filter(x => x !== id);
+      saveStore(); renderHighlight();
+    }));
+  }
+
   // ---------- 题库管理 ----------
   function renderManage() {
     const by = {};
@@ -836,8 +877,8 @@
     });
     $("resetProgressBtn").addEventListener("click", () => {
       if (!confirm("确定清空全部答题记录、错题与掌握标记？（抄书勾选与教材折角不受影响）")) return;
-      const cp = STORE.cpChecked || [], tb = STORE.tbChecked || [];
-      STORE = { answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: cp, tbChecked: tb };
+      const cp = STORE.cpChecked || [], tb = STORE.tbChecked || [], hl = STORE.hlChecked || [];
+      STORE = { answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: cp, tbChecked: tb, hlChecked: hl };
       saveStore(); renderHome(); updateBadges();
     });
     $("importBtn").addEventListener("click", () => {
@@ -885,7 +926,7 @@
         try {
           const data = JSON.parse(reader.result);
           if (!data || typeof data !== "object" || !data.answers) throw new Error("不是有效的进度文件");
-          STORE = Object.assign({ answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: [], tbChecked: [] }, data);
+          STORE = Object.assign({ answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: [], tbChecked: [], hlChecked: [] }, data);
           saveStore(); updateBadges();
           $("importMsg").textContent = "进度导入成功，已恢复到本机。";
           $("importMsg").style.color = "var(--green)";
@@ -899,6 +940,7 @@
     });
     $("cpPrintBtn").addEventListener("click", () => window.print());
     $("tbPrintBtn").addEventListener("click", () => window.print());
+    $("hlPrintBtn").addEventListener("click", () => window.print());
     // 键盘快捷键
     document.addEventListener("keydown", e => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
@@ -944,7 +986,7 @@
       fillSelectOptions();
       bindGlobal();
       const hash = (location.hash || "").replace("#", "");
-      switchView(["home", "practice", "wrong", "exam", "cheat", "manage", "assessment", "terminal", "copyplan", "textbook"].includes(hash) ? hash : "home");
+      switchView(["home", "practice", "wrong", "exam", "cheat", "manage", "assessment", "terminal", "copyplan", "textbook", "highlight"].includes(hash) ? hash : "home");
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
