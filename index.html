@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c111b">
 <title>期末冲刺 · 答题与解析</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="assessment.css">
@@ -25,6 +26,7 @@
       <button data-view="highlight">勾画教材</button>
     </nav>
     <div class="top-stat" id="topStat"></div>
+    <button class="theme-btn" id="themeBtn" type="button" title="切换深浅配色" aria-label="切换深浅配色">🌙</button>
   </header>
 
   <main>
@@ -105,6 +107,7 @@
           <span id="practiceProgressLabel" class="muted">本组已完成 0 / 0</span>
         </div>
       </div>
+      <div class="swipe-hint"><span class="gesture-pill">👈 左右滑动切题 👉</span></div>
       <div id="practiceArea"></div>
     </section>
 
@@ -114,6 +117,7 @@
         <div><h2>错题本</h2><p class="muted">答错的题自动收录，重做答对后移出。</p></div>
         <div><button class="btn small" id="practiceWrongBtn">专攻错题</button><button class="btn small ghost" id="clearWrongBtn">清空错题本</button></div>
       </div>
+      <div class="swipe-hint"><span class="gesture-pill">👈 左右滑动切题 👉</span></div>
       <div id="wrongArea"></div>
     </section>
 
@@ -238,6 +242,10 @@
       </div>
     </section>
   </main>
+  <div class="mobile-nav" id="mobileNav" aria-label="切题快捷栏">
+    <button class="mn-prev" id="mnPrev" type="button">← 上一题</button>
+    <button class="mn-next" id="mnNext" type="button">下一题 →</button>
+  </div>
 </div>
 
 <!-- 题库：主题库 + 扩展清单 -->

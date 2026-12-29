@@ -77,6 +77,8 @@
     if (v === "highlight") renderHighlight();
     if (v === "terminal" && window.TerminalLab) window.TerminalLab.ensure();
     updateBadges();
+    scrollActiveNavIntoView();
+    document.dispatchEvent(new Event("exam-prep:viewchanged"));
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -795,6 +797,111 @@
   }
 
   // ---------- 事件绑定 ----------
+  // ---------- 主题切换（深色/浅色，持久化） ----------
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    $("themeBtn").textContent = theme === "light" ? "☀️" : "🌙";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "light" ? "#f4f7fc" : "#0c111b");
+    try { localStorage.setItem("exam-prep-theme", theme); } catch (e) {}
+  }
+  function initTheme() {
+    let t = document.documentElement.getAttribute("data-theme");
+    if (!t) { try { t = localStorage.getItem("exam-prep-theme"); } catch (e) {} }
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    applyTheme(t);
+    $("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "light" ? "dark" : "light");
+    });
+  }
+
+  // ---------- 手机端手势切题 + 底部悬浮条 ----------
+  function currentStepper() {
+    const view = document.querySelector(".view.active").id;
+    if (view === "view-practice" && practiceList.length) {
+      return { area: $("practiceArea"), idx: practiceIdx, total: practiceList.length,
+        step: d => stepPractice(d) };
+    }
+    if (view === "view-wrong" && wrongMode && wrongSnapshot.length) {
+      return { area: $("wrongArea"), idx: wrongIdx, total: wrongSnapshot.length,
+        step: d => {
+          if (d < 0 && wrongIdx > 0) { wrongIdx--; renderWrong(); }
+          else if (d > 0 && wrongIdx < wrongSnapshot.length - 1) { wrongIdx++; renderWrong(); }
+          else if (d > 0) { wrongMode = false; $("practiceWrongBtn").textContent = "专攻错题"; renderWrong(); }
+        } };
+    }
+    return null;
+  }
+  function syncMobileNav() {
+    const bar = $("mobileNav");
+    const st = currentStepper();
+    if (!st || window.innerWidth > 720) { bar.style.display = "none"; return; }
+    bar.style.display = "";
+    $("mnPrev").disabled = st.idx <= 0;
+    $("mnNext").disabled = st.idx >= st.total - 1;
+    $("mnNext").textContent = st.idx >= st.total - 1 ? "已是最后一题" : "下一题 →";
+  }
+  function initGestures() {
+    const bar = $("mobileNav");
+    $("mnPrev").addEventListener("click", () => { const s = currentStepper(); if (s) s.step(-1); });
+    $("mnNext").addEventListener("click", () => { const s = currentStepper(); if (s) s.step(1); });
+
+    // 触摸手势：在答题卡上左右滑动切题
+    let sx = 0, sy = 0, st = null, card = null, active = false, locked = false;
+    document.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      st = currentStepper();
+      if (!st || window.innerWidth > 720) { st = null; return; }
+      card = st.area.querySelector(".qcard");
+      if (!card) { st = null; return; }
+      const t = e.touches[0];
+      // 代码/表格内可横向滚动，交给原生处理
+      if (e.target.closest("pre,table,textarea,input")) { st = null; return; }
+      sx = t.clientX; sy = t.clientY; active = true; locked = false;
+    }, { passive: true });
+
+    document.addEventListener("touchmove", e => {
+      if (!active || !st || !card || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (!locked) {
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) locked = true; // 判定为水平滑动
+        else if (Math.abs(dy) > 14) { active = false; return; } // 纵向滚动，放弃手势
+      }
+      if (locked) {
+        card.classList.toggle("swipe-left", dx < -24);
+        card.classList.toggle("swipe-right", dx > 24);
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchend", e => {
+      if (!active || !st || !card) { active = false; st = null; return; }
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      card.classList.remove("swipe-left", "swipe-right");
+      const isSwipe = locked && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4;
+      const stepper = st;
+      active = false; st = null; card = null; locked = false;
+      if (isSwipe) stepper.step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    // 视图切换/窗口变化时同步底部条；导航激活项自动滚入视口
+    window.addEventListener("resize", syncMobileNav);
+    document.addEventListener("exam-prep:viewchanged", syncMobileNav);
+    const nav = $("nav");
+    if (nav) nav.addEventListener("scroll", () => {}, { passive: true });
+    setInterval(syncMobileNav, 400);
+  }
+
+  function scrollActiveNavIntoView() {
+    const nav = $("nav");
+    const a = nav && nav.querySelector("button.active");
+    if (a && nav.scrollWidth > nav.clientWidth) {
+      a.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    }
+  }
+
   function bindGlobal() {
     window.addEventListener("study-related-practice", e => {
       resetPracticeFilters(); choosePracticeSubject(e.detail.subject); $("fPoint").value = e.detail.point;
@@ -960,6 +1067,8 @@
         }
       }
     });
+    initTheme();
+    initGestures();
   }
 
   function choosePracticeSubject(subject) {
