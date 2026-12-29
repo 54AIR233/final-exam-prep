@@ -12,10 +12,17 @@
 3. `docs/抄书押题策略.md`、`docs/教材划重点_梁海英李倩第三版.md`（已定型的得分策略）
 4. 需要核对题目时读 `docs/sources/` 里的原始资料
 
-**部署状态**：
+**部署状态（2026-12-29 更新）**：
 - 在线刷题站已发布：`https://final-exam-prep-76809.app.workbuddy.host/?sharecode=MDEURMQD7V`（纯净站点，不含版权资料）。
-- GitHub 部署：GitHub MCP 集成无「创建仓库」权限（403），需用户在网页手动建一个空仓库，然后双击 `deploy-to-github.bat` 输入仓库地址，即可把**含全部资料的完整项目**推上去，`.github/workflows/deploy.yml` 会自动启用 Pages。详见 `README.md`。
-- 注意：若建**公开**仓库，版权资料会公开，建议建**私有**仓库存放资料，或按 `.gitignore` 只推网站代码。
+- GitHub 仓库：`https://github.com/54AIR233/final-exam-prep`。**本项目在独立分支 `workbuddy/full-exam-prep`**（32 文件，含全部 14 份原始资料），已推送完成。
+- **重要：`main` 分支是另一个 AI（GPT）做的不同版本，不是本项目，不要动它、不要合并。** 要继续完善本套题目/策略/教材课件，请基于 `workbuddy/full-exam-prep` 分支操作：
+  ```bash
+  git clone https://github.com/54AIR233/final-exam-prep.git
+  cd final-exam-prep
+  git checkout workbuddy/full-exam-prep
+  ```
+- GitHub Pages 若要部署本分支，去 Settings → Pages → Source 选 `workbuddy/full-exam-prep`。注意该分支含版权资料，且仓库为 Public，如介意资料公开请先把资料移到私有仓库或改私有。
+- 版权资料由 `.gitignore` 默认排除，但本分支已用 `git add -f docs/sources` 强制纳入，确保换电脑资料不丢。
 
 ## 一、先读这些（按顺序）
 

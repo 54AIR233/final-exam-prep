@@ -26,7 +26,12 @@
 ## 当前已部署
 
 - **在线刷题站**：https://final-exam-prep-76809.app.workbuddy.host/?sharecode=MDEURMQD7V （纯网站，不含版权资料）
-- **GitHub Pages**：见下方一键脚本（GitHub MCP 集成无建仓库权限，需手动建空仓库后跑脚本）
+- **GitHub**：https://github.com/54AIR233/final-exam-prep 的 **`workbuddy/full-exam-prep` 分支**（含全部 14 份资料；`main` 是另一套版本，勿动）。换电脑后：
+  ```bash
+  git clone https://github.com/54AIR233/final-exam-prep.git
+  cd final-exam-prep && git checkout workbuddy/full-exam-prep
+  ```
+  要把本分支发布为 Pages：Settings → Pages → Source 选 `workbuddy/full-exam-prep`（注意含版权资料，仓库为 Public）。
 
 ## 云改 + 云部署（GitHub Pages）
 
