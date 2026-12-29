@@ -31,10 +31,14 @@ localStorage 按域名隔离：换设备/换域名前在「题库 / AI 扩展 �
 
 ## GitHub 与 Pages
 
-- 仓库：`https://github.com/54AIR233/final-exam-prep`
-- **本合并版在 `workbuddy/full-exam-prep` 分支**（含 14 份资料；`main` 是另一个 AI 的版本，勿动其代码，勿互相覆盖）。
-- 部署本分支为 Pages：Settings → Pages → Source 选 `workbuddy/full-exam-prep`；或改 `.github/workflows/deploy.yml` 的分支为本分支后 push 自动部署。
-- 注意：本分支含版权资料，仓库为 Public，介意请先把资料移到私有仓库或改私有。
+- **独立仓库（本合并版专属）**：`https://github.com/54AIR233/final-exam-prep-full`
+- **在线 Pages**：https://54AIR233.github.io/final-exam-prep-full/ （`Deploy to GitHub Pages` 工作流自动部署）
+- 该仓库同样保留了一份合并版在 `workbuddy/full-exam-prep` 分支；原仓库 `54AIR233/final-exam-prep` 的 `main` 是另一个 AI 的版本，未改动、勿互相覆盖。
+- 换电脑 clone 本合并版：
+  ```bash
+  git clone https://github.com/54AIR233/final-exam-prep-full.git
+  ```
+- 注意：本仓库含 14 份版权资料且为 Public，介意请改私有或移除 `docs/sources/`。
 
 ## 让其他 AI 继续完善
 
