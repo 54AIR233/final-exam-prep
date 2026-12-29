@@ -33,7 +33,7 @@ except Exception as e:
     sys.exit(1)
 
 REQUIRED = ["id", "subject", "type", "point", "source", "freq", "difficulty", "stem", "answer", "analysis"]
-TYPES = {"single", "judge", "blank", "calc", "essay", "op"}
+TYPES = {"single", "judge", "blank", "calc", "essay", "op", "code"}
 SUBJECTS = {"ds", "linux"}
 
 errors = []
@@ -58,6 +58,10 @@ for q in questions:
             errors.append(f"{qid}: 单选答案须为 A/B/C/D，实际 {q.get('answer')}")
     if q.get("type") == "judge" and q.get("answer") not in ("对", "错"):
         errors.append(f"{qid}: 判断答案须为 对/错，实际 {q.get('answer')}")
+    if q.get("type") == "code":
+        task = q.get("codeTask")
+        if not isinstance(task, dict) or not isinstance(task.get("starter"), str) or not isinstance(task.get("required"), list) or not task.get("required"):
+            errors.append(f"{qid}: C代码题需提供 codeTask.starter 和非空 codeTask.required")
 
 print(f"共校验 {len(questions)} 道题（{len(FILES)} 个文件）")
 print("按科目:", dict(Counter(q.get("subject") for q in questions)))

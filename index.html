@@ -5,20 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>期末冲刺 · 答题与解析</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assessment.css">
 </head>
 <body>
 <div id="app">
   <header class="topbar">
     <div class="brand"><span class="brand-icon">⚡</span><div><div class="brand-title">期末冲刺 · 答题与解析</div><div class="brand-sub">数据结构（开卷） · Linux 运维（闭卷）</div></div></div>
-    <nav class="nav" id="nav">
+    <nav class="nav" id="nav" aria-label="主要功能">
       <button data-view="home" class="active">作战地图</button>
       <button data-view="practice">刷题</button>
       <button data-view="wrong">错题本 <em id="wrongBadge">0</em></button>
       <button data-view="exam">模拟考</button>
       <button data-view="cheat">速记卡</button>
+      <button data-view="manage">题库 / AI 扩展</button>
+      <button data-view="assessment">评测分析</button>
+      <button data-view="terminal">命令行实验室</button>
       <button data-view="copyplan">抄书押题</button>
       <button data-view="textbook">教材划重点</button>
-      <button data-view="manage">题库 / AI 扩展</button>
     </nav>
     <div class="top-stat" id="topStat"></div>
   </header>
@@ -28,12 +31,13 @@
     <section id="view-home" class="view active">
       <div class="hero">
         <div>
-          <h1>只求做对题，用最少时间拿最高分</h1>
-          <p class="hero-sub">题库共 <b id="totalCount">0</b> 题，全部来自 5 份复习资料，每题带解析、来源定位与速记口径。进度自动保存在本机浏览器。</p>
+          <h1>期末复习</h1>
+          <p class="hero-sub">数据结构刚起步，先做基础题。每题都有解法和复习资料页码。</p>
+          <p class="hero-sub">共 <b id="totalCount">0</b> 题，答题进度保存在当前浏览器。</p>
         </div>
         <div class="hero-actions">
-          <button class="btn primary" data-go="practice">开始刷题</button>
-          <button class="btn" data-go="exam">按真实分值模拟考</button>
+          <button class="btn primary" id="startFoundationBtn" type="button">开始数据结构基础练习</button>
+          <button class="btn" id="browseAllBtn" type="button">浏览全部题目</button>
         </div>
       </div>
 
@@ -46,6 +50,7 @@
         </div>
         <div class="panel">
           <h2>本机学习进度</h2>
+          <div id="studyProgress" class="study-progress" aria-live="polite"></div>
           <div id="progressSummary" class="progress-summary"></div>
           <div class="quick-jump">
             <button class="btn small" data-go="wrong">攻错题</button>
@@ -59,23 +64,44 @@
     <!-- ========== 刷题 ========== -->
     <section id="view-practice" class="view">
       <div class="filter-bar">
-        <div class="filter-row">
-          <label>科目</label>
-          <div class="seg" id="fSubject"><button data-v="all" class="active">全部</button><button data-v="ds">数据结构</button><button data-v="linux">Linux</button></div>
-          <label>题型</label>
-          <select id="fType"><option value="all">全部题型</option></select>
-          <label>频率</label>
-          <select id="fFreq"><option value="all">全部</option><option value="3">仅必考(★★★)</option><option value="2">常考及以上</option></select>
-          <label>考点</label>
-          <select id="fPoint"><option value="all">全部考点</option></select>
-          <input type="text" id="fSearch" placeholder="搜索题干 / 答案 / 速记">
+        <div class="practice-filters">
+          <div class="filter-field filter-subject">
+            <span id="fSubjectLabel">科目</span>
+            <div class="seg" id="fSubject" role="group" aria-labelledby="fSubjectLabel"><button data-v="all" class="active">全部</button><button data-v="ds">数据结构</button><button data-v="linux">Linux</button></div>
+          </div>
+          <div class="filter-field">
+            <label for="fSet">范围</label>
+            <select id="fSet"><option value="all">全部题目</option><option value="foundation">数据结构基础</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="fType">题型</label>
+            <select id="fType"><option value="all">全部题型</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="fFreq">频率</label>
+            <select id="fFreq"><option value="all">全部</option><option value="3">仅高频(★★★)</option><option value="2">常考及以上</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="fPoint">考点</label>
+            <select id="fPoint"><option value="all">全部考点</option></select>
+          </div>
+          <div class="filter-field filter-search">
+            <label for="fSearch">搜索</label>
+            <input type="text" id="fSearch" placeholder="题干、答案或速记">
+          </div>
         </div>
         <div class="filter-row second">
           <span id="practiceCount" class="muted">共 0 题</span>
           <div class="spacer"></div>
           <label class="chk"><input type="checkbox" id="fOnlyUnmastered"> 只练未掌握</label>
           <label class="chk"><input type="checkbox" id="fShuffle"> 乱序</label>
-          <button class="btn small" id="shuffleNowBtn">换一题顺序</button>
+          <label class="chk focus-toggle"><input type="checkbox" id="fFocus"> 专注模式</label>
+          <button class="btn small ghost" id="clearFiltersBtn" type="button">清除筛选</button>
+          <button class="btn small" id="shuffleNowBtn">打乱题序</button>
+        </div>
+        <div class="practice-progress" aria-live="polite">
+          <div class="progress-track"><span id="practiceProgressFill" class="progress-fill"></span></div>
+          <span id="practiceProgressLabel" class="muted">本组已完成 0 / 0</span>
         </div>
       </div>
       <div id="practiceArea"></div>
@@ -84,7 +110,7 @@
     <!-- ========== 错题本 ========== -->
     <section id="view-wrong" class="view">
       <div class="section-head">
-        <div><h2>错题本</h2><p class="muted">答错或主观题自评「没答对」的题自动进这里；答对两次后自动移出。</p></div>
+        <div><h2>错题本</h2><p class="muted">答错的题自动收录，重做答对后移出。</p></div>
         <div><button class="btn small" id="practiceWrongBtn">专攻错题</button><button class="btn small ghost" id="clearWrongBtn">清空错题本</button></div>
       </div>
       <div id="wrongArea"></div>
@@ -97,6 +123,12 @@
       </div>
       <div id="examSetup" class="exam-setup"></div>
       <div id="examArea"></div>
+    </section>
+
+    <!-- ========== 命令行实验室 ========== -->
+    <section id="view-terminal" class="view">
+      <div class="section-head"><div><h2>Linux 命令行实验室</h2><p class="muted">内置环境用于基础命令练习；需要真实 Bash、Linux 工具链时可启动浏览器内 Linux 虚拟机。</p><a class="btn small primary" href="https://webvm.io/" target="_blank" rel="noopener noreferrer">启动真实 Linux（WebVM）↗</a></div></div>
+      <div id="terminalLab"></div>
     </section>
 
     <!-- ========== 速记卡 ========== -->
@@ -124,14 +156,8 @@
       <div class="cp-summary" id="cpSummary"></div>
       <div id="cpTiers"></div>
       <div class="grid-2" style="margin-top:16px">
-        <div class="panel">
-          <h2>别抄这些（纯浪费时间）</h2>
-          <ul class="cp-list" id="cpDont"></ul>
-        </div>
-        <div class="panel">
-          <h2>考场执行顺序</h2>
-          <ol class="steps" id="cpOrder"></ol>
-        </div>
+        <div class="panel"><h2>别抄这些（纯浪费时间）</h2><ul class="cp-list" id="cpDont"></ul></div>
+        <div class="panel"><h2>考场执行顺序</h2><ol class="steps" id="cpOrder"></ol></div>
       </div>
       <p class="dim" style="margin-top:14px">完整论证见 <code>docs/抄书押题策略.md</code>；勾选状态保存在本机，抄完一项打一个勾。</p>
     </section>
@@ -152,14 +178,8 @@
       <div class="cp-summary" id="tbSummary"></div>
       <div id="tbChapters"></div>
       <div class="grid-2" style="margin-top:16px">
-        <div class="panel">
-          <h2>只有翻教材才能拿到的分</h2>
-          <ol class="steps" id="tbBonus"></ol>
-        </div>
-        <div class="panel">
-          <h2>合法获取课件 / 习题答案</h2>
-          <p class="muted" id="tbGet"></p>
-        </div>
+        <div class="panel"><h2>只有翻教材才能拿到的分</h2><ol class="steps" id="tbBonus"></ol></div>
+        <div class="panel"><h2>合法获取课件 / 习题答案</h2><p class="muted" id="tbGet"></p></div>
       </div>
       <p class="dim" style="margin-top:14px">完整映射见 <code>docs/教材划重点_梁海英李倩第三版.md</code>；勾选状态保存在本机。</p>
     </section>
@@ -208,6 +228,10 @@
 <script src="bank/copy-plan.js"></script>
 <script src="bank/textbook-map.js"></script>
 <script src="bank/addons/manifest.js"></script>
+<script src="learning.js"></script>
+<script src="c-lab.js"></script>
+<script src="terminal-lab.js"></script>
 <script src="app.js"></script>
+<script src="assessment.js"></script>
 </body>
 </html>

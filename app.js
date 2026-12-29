@@ -3,7 +3,7 @@
   "use strict";
 
   const KEY = "exam-prep-state-v1";
-  const TYPE_NAME = { single: "单选题", judge: "判断题", blank: "程序分析", calc: "算答题", essay: "论述/简答", op: "操作/应用" };
+  const TYPE_NAME = { single: "单选题", judge: "判断题", blank: "程序分析", calc: "算答题", essay: "论述/简答", op: "操作/应用", code: "C代码实战" };
   const SUBJ_NAME = { ds: "数据结构", linux: "Linux 运维" };
 
   // ---------- 状态 ----------
@@ -18,6 +18,7 @@
   let wrongSnapshot = [];  // 专攻开始时的题目快照，答对后仍留在本页看解析
   let exam = null;         // 模拟考状态
   let cheatSubject = "all";
+  const foundationIds = new Set();
 
   function loadStore() {
     try {
@@ -48,6 +49,7 @@
   function loadBank() {
     const base = (window.EXAM_BANK && window.EXAM_BANK.questions) ? window.EXAM_BANK.questions.slice() : [];
     const addons = window.EXAM_BANK_ADDONS || [];
+    addons.filter(q => q.subject === "ds" && q.id.startsWith("ADD-DS-")).forEach(q => foundationIds.add(q.id));
     ALL = base.concat(addons);
     BY_ID = {};
     ALL.forEach(q => { BY_ID[q.id] = q; });
@@ -58,15 +60,21 @@
     document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
     const el = $("view-" + v);
     if (el) el.classList.add("active");
-    document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+    document.querySelectorAll("#nav button").forEach(b => {
+      b.classList.toggle("active", b.dataset.view === v);
+      if (b.dataset.view === v) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    document.body.classList.toggle("focus-active", v === "practice" && $("fFocus").checked);
     if (v === "home") renderHome();
     if (v === "practice") { refreshPracticeList(); renderPractice(); }
     if (v === "wrong") renderWrong();
     if (v === "exam") renderExamSetup();
     if (v === "cheat") renderCheat();
+    if (v === "manage") renderManage();
     if (v === "copyplan") renderCopyPlan();
     if (v === "textbook") renderTextbook();
-    if (v === "manage") renderManage();
+    if (v === "terminal" && window.TerminalLab) window.TerminalLab.ensure();
     updateBadges();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -75,8 +83,38 @@
     // 错题本只统计题库中仍存在的题
     STORE.wrong = STORE.wrong.filter(id => BY_ID[id]);
     $("wrongBadge").textContent = STORE.wrong.length;
-    const done = Object.keys(STORE.answers).filter(id => BY_ID[id]).length;
+    const done = Object.keys(STORE.answers).filter(id => BY_ID[id] && hasAnswer(id)).length;
     $("topStat").textContent = `已练 ${done} / ${ALL.length} 题 · 掌握 ${STORE.mastered.length} · 错题 ${STORE.wrong.length}`;
+    renderStudyProgress();
+  }
+
+  function hasAnswer(id) {
+    return typeof STORE.answers[id]?.correct === "boolean";
+  }
+
+  function renderStudyProgress() {
+    const box = $("studyProgress");
+    if (!box || !ALL.length) return;
+    const answered = ALL.filter(q => hasAnswer(q.id)).length;
+    const mastered = ALL.filter(q => STORE.mastered.includes(q.id)).length;
+    const percent = Math.round(answered / ALL.length * 100);
+    box.innerHTML = `<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="总题库学习进度"><span class="progress-fill" style="width:${percent}%"></span></div><span>总进度 ${percent}% · 已练 ${answered}/${ALL.length} · 掌握 ${mastered}</span>`;
+  }
+
+  function updatePracticeProgress() {
+    const fill = $("practiceProgressFill");
+    const label = $("practiceProgressLabel");
+    if (!fill || !label) return;
+    const total = practiceList.length;
+    const completed = practiceList.filter(hasAnswer).length;
+    const percent = total ? Math.round(completed / total * 100) : 0;
+    fill.style.width = percent + "%";
+    fill.parentElement.setAttribute("role", "progressbar");
+    fill.parentElement.setAttribute("aria-label", "当前练习完成进度");
+    fill.parentElement.setAttribute("aria-valuemin", "0");
+    fill.parentElement.setAttribute("aria-valuemax", "100");
+    fill.parentElement.setAttribute("aria-valuenow", String(percent));
+    label.textContent = `本组已完成 ${completed} / ${total} · ${percent}%`;
   }
 
   // ---------- 作战地图 ----------
@@ -95,14 +133,14 @@
     }).join("");
 
     $("strategySteps").innerHTML = [
-      "<b>先做客观题稳住 30 分</b>：单选、判断用「刷题」按科目+高频筛，错题自动进错题本，考前只攻错题。",
-      "<b>数据结构开卷 = 抄对模板</b>：70 分主观题全在 PPT《习题讲解》33 道题里，把 calc / blank / essay 的标准答案与开卷页码记熟，考场直接翻页默写。",
+      "<b>数据结构刚起步</b>，先做基础练习的前 10 道，熟悉线性表、栈、队列和树。答错后看解析，再回错题本重做。",
+      "<b>开始练主观题</b>时，把小题的计算步骤和代码空先写在纸上，再对照解析。用资料页码找到同类例题，记住从哪一步开始。",
       "<b>Linux 闭卷 = 写全命令</b>：70 分主观题看「写得出」，背熟文件五步、权限三命令、磁盘五步、网络四步、服务三步、crontab 一行、脚本骨架。",
       "<b>按真实分值模拟考</b>：用「模拟考」限时练一遍，客观题自动判分、主观题对照答案自评，暴露薄弱考点。",
       "<b>考前 10 分钟扫速记卡</b>：只看「速记卡」里的口诀和开卷定位，不再刷新题。"
     ].map(x => "<li>" + x + "</li>").join("");
 
-    const answered = Object.keys(STORE.answers).filter(id => BY_ID[id]).length;
+    const answered = Object.keys(STORE.answers).filter(id => BY_ID[id] && hasAnswer(id)).length;
     const correct = Object.keys(STORE.answers).filter(id => BY_ID[id] && STORE.answers[id].correct).length;
     const rate = answered ? Math.round(correct / answered * 100) : 0;
     $("progressSummary").innerHTML = `
@@ -120,13 +158,18 @@
     typeSel.value = curT;
     const pointSel = $("fPoint");
     const curP = pointSel.value;
-    const points = Array.from(new Set(ALL.map(q => q.point))).sort();
+    const subject = $("fSubject").querySelector(".active").dataset.v;
+    const foundationOnly = $("fSet").value === "foundation";
+    const points = Array.from(new Set(ALL.filter(q =>
+      (subject === "all" || q.subject === subject) && (!foundationOnly || foundationIds.has(q.id))
+    ).map(q => q.point))).sort();
     pointSel.innerHTML = '<option value="all">全部考点</option>' + points.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
-    pointSel.value = curP;
+    pointSel.value = points.includes(curP) ? curP : "all";
   }
 
   function getFiltered() {
     const subj = $("fSubject").querySelector(".active").dataset.v;
+    const foundationOnly = $("fSet").value === "foundation";
     const type = $("fType").value;
     const freq = $("fFreq").value;
     const point = $("fPoint").value;
@@ -134,6 +177,7 @@
     const onlyUn = $("fOnlyUnmastered").checked;
     const shuffle = $("fShuffle").checked;
     let list = ALL.filter(q => {
+      if (foundationOnly && !foundationIds.has(q.id)) return false;
       if (subj !== "all" && q.subject !== subj) return false;
       if (type !== "all" && q.type !== type) return false;
       if (freq === "3" && q.freq < 3) return false;
@@ -203,10 +247,38 @@
         }
         return `<button class="${cls}" data-choice="${v}" ${chosen != null ? "disabled" : ""}>${v}</button>`;
       }).join("") + "</div>";
+    } else if (q.type === "code") {
+      const code = saved.code || q.codeTask.starter || "";
+      const result = saved.codeResult || "";
+      body = `<div class="c-practice"><div class="c-practice-head"><b>⌨ C 代码练习区</b><span>编辑代码后点击运行检查</span></div>
+        <p>${fmt(q.codeTask.instruction)}</p><textarea class="c-editor" data-c-editor spellcheck="false" autocapitalize="off">${esc(code)}</textarea>
+        <div class="c-actions"><button class="btn primary" data-c-run>运行检查</button><button class="btn ghost" data-c-reset>恢复初始代码</button></div>
+        <div class="c-actions"><a class="btn small" href="https://geekychris.github.io/lab/playground/c-basics/" target="_blank" rel="noopener noreferrer">打开浏览器 C 编译器 ↗</a><span class="c-disclaimer">把代码复制到编译器，可真实编译运行；首次加载工具链可能需要下载。</span></div>
+        <div class="c-result" data-c-result aria-live="polite">${result ? fmt(result) : "等待运行。可先读题目，再补全代码。"}</div>
+        <p class="c-disclaimer">这是教学用的受限代码结构检查器，不是完整 C 编译器；不会执行你输入的任意 C 程序。</p></div>`;
     } else {
-      body = `<div class="subj-actions">
+      const draft = saved.draft || "";
+      const isLinuxOp = q.subject === "linux" && q.type === "op";
+      body = `<div class="draft-board">
+        <div class="draft-head"><b>${isLinuxOp ? "命令与配置草稿板" : "解题草稿板"}</b><span>自动保存到本机 · 不计入正式答案</span></div>
+        <textarea class="draft-editor" data-draft placeholder="${isLinuxOp ? "先按步骤写命令、配置文件内容和验证方法……" : "在这里列步骤、画逻辑、写伪代码或计算过程……"}">${esc(draft)}</textarea>
+        <div class="draft-foot"><span data-draft-status>草稿已自动保存</span><button class="btn small ghost" data-draft-clear>清空草稿</button></div>
+      </div>`;
+      if (isLinuxOp) body += `<div class="linux-lab-inline">
+        <div class="inline-terminal">
+        <div class="draft-head"><b>题目内命令行（基础模拟）</b><span data-linux-prompt>student@study-lab:/home/student$</span></div>
+        <div class="inline-terminal-output" data-linux-output aria-live="polite">输入命令后回车。此终端与下方真实 Linux 环境分开。</div>
+        <form class="inline-terminal-form" data-linux-command-form><input data-linux-command autocomplete="off" spellcheck="false" placeholder="例如：ls -lah /var/log"><button class="btn small primary">执行</button></form>
+        <p class="c-disclaimer">此处复用站内虚拟文件系统，适合练命令顺序；它不是 Bash，未实现的参数和系统行为可能与发行版不同。需要严谨验证请使用真实 Linux 环境。</p>
+      </div>
+      <div class="draft-head"><b>真实 Linux 环境</b><span>独立浏览器标签页</span></div>
+        <p>本题可以在真实 Linux 用户态环境中操作。打开后按题目要求执行命令，再回到本页整理最终答案。该环境与本题评分暂不自动联动。</p>
+        <a class="btn small primary" href="https://webvm.io/" target="_blank" rel="noopener noreferrer">打开 WebVM Linux 实验环境 ↗</a>
+        <p class="c-disclaimer">WebVM 在浏览器内运行隔离的 Linux 环境；首次加载可能较慢。不要在其中输入个人密码或处理真实敏感数据。</p>
+      </div>`;
+      body += `<div class="subj-actions">
         <button class="btn primary" data-reveal="1">${revealed ? "已显示答案" : "显示答案与解析"}</button>
-        <span class="muted" style="align-self:center">主观题先在纸上/心里作答，再对照答案自评</span>
+        <span class="muted" style="align-self:center">先独立写出步骤，再对照答案自评</span>
       </div>`;
       if (revealed) {
         body += `<div class="subj-actions">
@@ -223,6 +295,7 @@
       body += `<div class="answer-box"><div class="lbl">标准答案</div><div class="answer-content">${fmt(q.answer)}</div></div>`;
       body += `<div class="answer-box analysis-box"><div class="lbl">解析 / 答题要点</div><div class="answer-content">${fmt(q.analysis)}</div></div>`;
       if (q.quick) body += `<div class="answer-box quick-box"><div class="lbl">速记 / 开卷定位</div><div class="answer-content">${fmt(q.quick)}</div></div>`;
+      if (window.StudyExtras) body += window.StudyExtras.render(q, true);
     }
 
     const starred = STORE.starred.includes(q.id);
@@ -238,7 +311,8 @@
       </div>`;
     }
 
-    return `<div class="qcard" data-qid="${esc(q.id)}">${chipHtml(q)}<div class="qstem">${fmt(q.stem)}</div>${body}${footer}</div>`;
+    const cardClass = opt.mode === "practice" && $("fFocus").checked ? "qcard focus-mode" : "qcard";
+    return `<div class="${cardClass}" data-qid="${esc(q.id)}">${chipHtml(q)}<div class="qstem">${fmt(q.stem)}</div>${body}${footer}</div>`;
   }
 
   function handleAnswer(q, correct, choice, area) {
@@ -256,11 +330,63 @@
   }
 
   function bindCardEvents(area, q, handlers) {
+    if (window.StudyExtras) window.StudyExtras.bind(area);
     area.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => {
       const letter = b.dataset.choice;
       const correct = letter === q.answer;
       if (handlers.onAnswer) handlers.onAnswer(correct, letter);
     }));
+    const cRun = area.querySelector("[data-c-run]");
+    if (cRun) cRun.addEventListener("click", () => {
+      const editor = area.querySelector("[data-c-editor]");
+      const resultBox = area.querySelector("[data-c-result]");
+      const code = editor.value;
+      const result = window.CPractice.check(q.codeTask, code);
+      STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { code, codeResult: result.message });
+      if (result.ok) { handleAnswer(q, true, "代码通过", area); saveStore(); handlers.rerender(); return; }
+      else { resultBox.innerHTML = '<b class="c-fail">还没通过</b><br>' + fmt(result.message); }
+      saveStore();
+    });
+    const cReset = area.querySelector("[data-c-reset]");
+    if (cReset) cReset.addEventListener("click", () => { area.querySelector("[data-c-editor]").value = q.codeTask.starter || ""; area.querySelector("[data-c-result]").textContent = "已恢复初始代码，继续补全后运行。"; });
+    const linuxForm = area.querySelector("[data-linux-command-form]");
+    if (linuxForm) linuxForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const input = linuxForm.querySelector("[data-linux-command]");
+      const output = area.querySelector("[data-linux-output]");
+      const prompt = area.querySelector("[data-linux-prompt]");
+      const command = input.value.trim();
+      if (!command) return;
+      const result = window.TerminalLab ? window.TerminalLab.runCommand(command) : "模拟终端尚未加载";
+      const row = document.createElement("div");
+      row.className = "inline-terminal-row";
+      const cmd = document.createElement("b");
+      cmd.textContent = (window.TerminalLab ? window.TerminalLab.getPrompt() : "$") + " " + command;
+      const res = document.createElement("pre");
+      res.textContent = result || "";
+      row.appendChild(cmd); row.appendChild(res); output.appendChild(row);
+      input.value = "";
+      if (prompt && window.TerminalLab) prompt.textContent = window.TerminalLab.getPrompt();
+      output.scrollTop = output.scrollHeight;
+    });
+    const draftEditor = area.querySelector("[data-draft]");
+
+    if (draftEditor) {
+      draftEditor.addEventListener("input", () => {
+        STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { draft: draftEditor.value });
+        const status = area.querySelector("[data-draft-status]");
+        if (status) status.textContent = "已保存 · " + new Date().toLocaleTimeString();
+        saveStore();
+      });
+    }
+    const draftClear = area.querySelector("[data-draft-clear]");
+    if (draftClear) draftClear.addEventListener("click", () => {
+      if (!confirm("确定清空这道题的草稿？")) return;
+      STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { draft: "" });
+      saveStore();
+      const editor = area.querySelector("[data-draft]");
+      if (editor) editor.value = "";
+    });
     const rev = area.querySelector("[data-reveal]");
     if (rev) rev.addEventListener("click", () => {
       STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { revealed: true });
@@ -292,6 +418,7 @@
   function renderPractice() {
     const area = $("practiceArea");
     $("practiceCount").textContent = `共 ${practiceList.length} 题` + (practiceList.length ? ` · 当前第 ${practiceIdx + 1} 题` : "");
+    updatePracticeProgress();
     if (!practiceList.length) {
       area.innerHTML = '<div class="empty">没有符合条件的题目，放宽筛选条件试试。</div>';
       return;
@@ -302,9 +429,17 @@
     bindCardEvents(area, q, {
       onAnswer: (ok, choice) => { handleAnswer(q, ok, choice, area); renderPractice(); },
       rerender: renderPractice,
-      prev: () => { if (practiceIdx > 0) { practiceIdx--; renderPractice(); } },
-      next: () => { if (practiceIdx < practiceList.length - 1) { practiceIdx++; renderPractice(); } }
+      prev: () => stepPractice(-1),
+      next: () => stepPractice(1)
     });
+  }
+
+  function stepPractice(step) {
+    const target = practiceIdx + step;
+    if (target < 0 || target >= practiceList.length) return;
+    practiceIdx = target;
+    renderPractice();
+    $("practiceArea").querySelector(".qcard").scrollIntoView({ block: "start" });
   }
 
   // ---------- 错题本 ----------
@@ -400,7 +535,7 @@
     const cur = items[exam.idx];
     const q = BY_ID[cur.id];
     const nav = items.map((it, i) => `<button class="${i === exam.idx ? "cur" : ""} ${it.answered != null || it.revealed ? "done" : ""}" data-jump="${i}">${i + 1}</button>`).join("");
-    const saved = { choice: cur.answered, revealed: cur.revealed, verdict: cur.grade };
+    const saved = { choice: cur.answered, revealed: cur.revealed, verdict: cur.grade, draft: cur.draft || STORE.answers[q.id]?.draft || "" };
     area.innerHTML = `<div class="exam-timer"><span>模拟考 · ${SUBJ_NAME[exam.subject]}</span><span class="clock" id="examClock">${fmtClock(exam.seconds)}</span>
       <span class="muted">共 ${items.length} 题 / ${exam.totalScore} 分</span><span class="spacer"></span>
       <button class="btn small primary" id="submitExamBtn">交卷并看解析</button><button class="btn small ghost" id="quitExamBtn">退出</button></div>
@@ -421,6 +556,23 @@
       if (cur.grade) STORE.wrong = STORE.wrong.filter(x => x !== q.id);
       saveStore(); updateBadges(); renderExamRunning();
     }));
+    const examDraft = card.querySelector("[data-draft]");
+    if (examDraft) examDraft.addEventListener("input", () => {
+      cur.draft = examDraft.value;
+      STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { draft: examDraft.value });
+      const status = card.querySelector("[data-draft-status]");
+      if (status) status.textContent = "已保存 · " + new Date().toLocaleTimeString();
+      saveStore();
+    });
+    const examDraftClear = card.querySelector("[data-draft-clear]");
+    if (examDraftClear) examDraftClear.addEventListener("click", () => {
+      if (!confirm("确定清空这道题的草稿？")) return;
+      cur.draft = "";
+      STORE.answers[q.id] = Object.assign({}, STORE.answers[q.id], { draft: "" });
+      saveStore();
+      const editor = card.querySelector("[data-draft]");
+      if (editor) editor.value = "";
+    });
     const rev = card.querySelector("[data-reveal]");
     if (rev) rev.addEventListener("click", () => { cur.revealed = true; renderExamRunning(); });
     card.querySelectorAll("[data-grade]").forEach(b => b.addEventListener("click", () => {
@@ -515,7 +667,7 @@
     const done = allItems.filter(it => STORE.cpChecked.includes(it.id)).length;
     $("cpProgress").textContent = `已抄 ${done} / ${allItems.length} 项`;
     $("cpSummary").innerHTML = `
-      <div class="pstat"><div class="n">2 段</div><div class="l">程序分析 6 段 → 20 分</div></div>
+      <div class="pstat"><div class="n">6 段</div><div class="l">程序分析 → 20 分</div></div>
       <div class="pstat"><div class="n">5 类</div><div class="l">算答题模板 → 30 分</div></div>
       <div class="pstat"><div class="n">11 个</div><div class="l">论述得分点 → 20 分</div></div>
       <div class="pstat"><div class="n">~3000 字</div><div class="l">全抄 1/4，覆盖 70 分</div></div>`;
@@ -535,8 +687,7 @@
       const id = cb.dataset.cp;
       if (cb.checked) { if (!STORE.cpChecked.includes(id)) STORE.cpChecked.push(id); }
       else STORE.cpChecked = STORE.cpChecked.filter(x => x !== id);
-      saveStore();
-      renderCopyPlan();
+      saveStore(); renderCopyPlan();
     }));
     $("cpDont").innerHTML = plan.dontCopy.map(x => "<li>" + esc(x) + "</li>").join("");
     $("cpOrder").innerHTML = plan.examOrder.map(x => "<li>" + esc(x) + "</li>").join("");
@@ -548,7 +699,7 @@
     if (!m) return;
     STORE.tbChecked = STORE.tbChecked || [];
     $("tbBook").textContent = m.book;
-    $("tbIntro").textContent = m.intro;
+    $("tbIntro").textContent = m.intro + (m.slidesNote ? " " + m.slidesNote : "");
     const done = m.chapters.filter(c => STORE.tbChecked.includes(c.id)).length;
     $("tbProgress").textContent = `已折角 ${done} / ${m.chapters.length} 章`;
     $("tbSummary").innerHTML = m.summary.map(s => `<div class="pstat"><div class="n">${esc(s.n)}</div><div class="l">${esc(s.l)}</div></div>`).join("");
@@ -575,7 +726,6 @@
       else STORE.tbChecked = STORE.tbChecked.filter(x => x !== id);
       saveStore(); renderTextbook();
     }));
-    if (m.slidesNote) $("tbIntro").textContent = m.intro + " " + m.slidesNote;
     $("tbBonus").innerHTML = m.bonus.map(x => "<li>" + fmt(x) + "</li>").join("");
     $("tbGet").textContent = m.getAnswer;
   }
@@ -605,24 +755,54 @@
 
   // ---------- 事件绑定 ----------
   function bindGlobal() {
+    window.addEventListener("study-related-practice", e => {
+      resetPracticeFilters(); choosePracticeSubject(e.detail.subject); $("fPoint").value = e.detail.point;
+      practiceIdx = 0; switchView("practice");
+    });
+    window.addEventListener("study-related-cheat", e => {
+      $("cheatSearch").value = e.detail.query; switchView("cheat");
+    });
     $("nav").addEventListener("click", e => {
       const b = e.target.closest("button[data-view]");
       if (b) switchView(b.dataset.view);
     });
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.go)));
-    ["fType", "fFreq", "fPoint", "fSearch", "fOnlyUnmastered", "fShuffle"].forEach(id => {
+    ["fSet", "fType", "fFreq", "fPoint", "fSearch", "fOnlyUnmastered", "fShuffle"].forEach(id => {
       const el = $(id);
       el.addEventListener(id === "fSearch" ? "input" : "change", () => {
+        if (id === "fSet" && el.value === "foundation") choosePracticeSubject("ds");
         practiceIdx = 0;
         refreshPracticeList();
         renderPractice();
       });
     });
+    $("fFocus").addEventListener("change", () => {
+      document.body.classList.toggle("focus-active", $("fFocus").checked);
+      renderPractice();
+    });
+    $("clearFiltersBtn").addEventListener("click", () => {
+      resetPracticeFilters();
+      refreshPracticeList();
+      renderPractice();
+    });
+    $("startFoundationBtn").addEventListener("click", () => {
+      resetPracticeFilters();
+      choosePracticeSubject("ds");
+      $("fSet").value = "foundation";
+      const next = [...foundationIds].findIndex(id => !hasAnswer(id));
+      practiceIdx = Math.max(0, next);
+      switchView("practice");
+    });
+    $("browseAllBtn").addEventListener("click", () => {
+      resetPracticeFilters();
+      switchView("practice");
+    });
     // 分段按钮特殊处理
     $("fSubject").addEventListener("click", e => {
       const b = e.target.closest("button[data-v]");
       if (!b) return;
-      $("fSubject").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+      choosePracticeSubject(b.dataset.v);
+      if (b.dataset.v === "linux") $("fSet").value = "all";
       practiceIdx = 0; refreshPracticeList(); renderPractice();
     });
     $("cheatSubject").addEventListener("click", e => {
@@ -655,13 +835,11 @@
       STORE.wrong = []; saveStore(); wrongMode = false; renderWrong(); updateBadges();
     });
     $("resetProgressBtn").addEventListener("click", () => {
-      if (!confirm("确定清空全部答题记录、错题与掌握标记？（抄书勾选不受影响）")) return;
+      if (!confirm("确定清空全部答题记录、错题与掌握标记？（抄书勾选与教材折角不受影响）")) return;
       const cp = STORE.cpChecked || [], tb = STORE.tbChecked || [];
       STORE = { answers: {}, wrong: [], mastered: [], starred: [], exams: [], cpChecked: cp, tbChecked: tb };
       saveStore(); renderHome(); updateBadges();
     });
-    $("cpPrintBtn").addEventListener("click", () => window.print());
-    $("tbPrintBtn").addEventListener("click", () => window.print());
     $("importBtn").addEventListener("click", () => {
       const msg = $("importMsg");
       try {
@@ -719,31 +897,54 @@
       reader.readAsText(f);
       e.target.value = "";
     });
+    $("cpPrintBtn").addEventListener("click", () => window.print());
+    $("tbPrintBtn").addEventListener("click", () => window.print());
     // 键盘快捷键
     document.addEventListener("keydown", e => {
-      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
       const view = document.querySelector(".view.active").id;
       if (view === "view-practice") {
-        if (e.key === "ArrowLeft" && practiceIdx > 0) { practiceIdx--; renderPractice(); }
-        if (e.key === "ArrowRight" && practiceIdx < practiceList.length - 1) { practiceIdx++; renderPractice(); }
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          stepPractice(e.key === "ArrowLeft" ? -1 : 1);
+        }
         if (["1", "2", "3", "4"].includes(e.key)) {
           const q = BY_ID[practiceList[practiceIdx]];
-          if (q && q.type === "single" && !STORE.answers[q.id]) {
+          if (q && q.type === "single" && !hasAnswer(q.id)) {
             const letter = "ABCD"[+e.key - 1];
             handleAnswer(q, letter === q.answer, letter);
+            renderPractice();
           }
         }
       }
     });
   }
 
+  function choosePracticeSubject(subject) {
+    $("fSubject").querySelectorAll("button").forEach(button => {
+      const selected = button.dataset.v === subject;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+  }
+
+  function resetPracticeFilters() {
+    choosePracticeSubject("all");
+    ["fSet", "fType", "fFreq", "fPoint"].forEach(id => { $(id).value = "all"; });
+    $("fSearch").value = "";
+    $("fOnlyUnmastered").checked = false;
+    $("fShuffle").checked = false;
+    practiceIdx = 0;
+  }
+
   function init() {
     loadAddonScripts().then(() => {
       loadBank();
+      choosePracticeSubject("all");
       fillSelectOptions();
       bindGlobal();
       const hash = (location.hash || "").replace("#", "");
-      switchView(["home", "practice", "wrong", "exam", "cheat", "copyplan", "textbook", "manage"].includes(hash) ? hash : "home");
+      switchView(["home", "practice", "wrong", "exam", "cheat", "manage", "assessment", "terminal", "copyplan", "textbook"].includes(hash) ? hash : "home");
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
