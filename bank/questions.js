@@ -1,8 +1,8 @@
-/* 题库主入口：先加载 ds.js / linux.js，再执行本文件聚合，最后 index.html 自动加载 addons */
+/* 题库主入口：先加载 ds.js / linux.js / java.js，再执行本文件聚合，最后 index.html 自动加载 addons */
 window.EXAM_BANK = {
   meta: {
-    title: "期末冲刺题库 · 数据结构 + Linux 运维",
-    updated: "2026-12-28",
+    title: "期末冲刺题库 · 数据结构 + Linux 运维 + Java 程序设计",
+    updated: "2026-12-30",
     exam: {
       ds: {
         name: "数据结构（C 语言）",
@@ -41,6 +41,25 @@ window.EXAM_BANK = {
           "脚本骨架、crontab 一行、scp 方向、端口服务对照表"
         ],
         strategy: "闭卷。客观题30分靠辨析，主观题70分是得分主体，阅卷看「写得出」——命令要带完整参数和绝对路径、脚本要写全框架。把《Linux复习资料.pdf》的速记表 + 讲义15道真题背到能默写，尤其服务三步、网络四步、磁盘五步、crontab 一行，这些是送分模板。"
+      },
+      java: {
+        name: "Java 程序设计",
+        openBook: false,
+        total: 100,
+        sections: [
+          { type: "single", name: "一、单项选择题", count: 10, score: 1, note: "数据类型与字面量、数组合法性、自增自减、异常类型、访问修饰符、重载重写、多态输出" },
+          { type: "judge", name: "二、判断题", count: 10, score: 1, note: "float赋值、数组长度、private继承、构造方法、finally、循环变量作用域" },
+          { type: "term", name: "三、名词解释", count: 5, score: 5, note: "从25个名词解释中抽5个：封装、重载、异常、多态、接口、继承、重写、抽象类、访问修饰符、static、this等" },
+          { type: "read", name: "四、程序阅读题", count: 5, score: 5, note: "递归求值、多态调用、数组/值传递、String方法、try-catch、集合统计" },
+          { type: "design", name: "五、综合设计题", count: 2, score: 15, note: "循环与数位统计编程(13分)、类的定义与继承多态实现(17分)，按要点给分" }
+        ],
+        focusList: [
+          "客观题30分：38道单选+20道判断全覆盖，重点背访问修饰符表、异常类型、Integer缓存-128~127、length/size区别",
+          "名词解释25分：把25个名词解释的「定义+要点」背到能默写，尤其封装/继承/多态/重写/抽象类/接口/异常",
+          "程序阅读25分：16道原题逐行推结果，记住 a++先用后加、--b先减后用、父引用调重写方法、finally必执行",
+          "综合设计30分：背熟14道编程题的核心骨架，尤其冒泡排序、辗转相除gcd、数位统计%10//10、Student类、Shape多态"
+        ],
+        strategy: "闭卷。以《Java期末复习提纲》为唯一蓝本，把 5 大模块的知识点、25 个名词解释、16 道程序阅读、14 道编程题全部练到能默写。客观题 20 分靠辨析（访问修饰符表、异常对照表、Integer 缓存必背）；名词解释 25 分按「定义+特点+例子」分点写；程序阅读 25 分逐行推输出并写清原因；综合设计 30 分先写类/方法框架再补逻辑，评分按要点给分。"
       }
     }
   },
@@ -49,3 +68,4 @@ window.EXAM_BANK = {
 
 if (window.DS_QUESTIONS) window.EXAM_BANK.questions = window.EXAM_BANK.questions.concat(window.DS_QUESTIONS);
 if (window.LX_QUESTIONS) window.EXAM_BANK.questions = window.EXAM_BANK.questions.concat(window.LX_QUESTIONS);
+if (window.JAVA_QUESTIONS) window.EXAM_BANK.questions = window.EXAM_BANK.questions.concat(window.JAVA_QUESTIONS);

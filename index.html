@@ -70,7 +70,7 @@
         <div class="practice-filters">
           <div class="filter-field filter-subject">
             <span id="fSubjectLabel">科目</span>
-            <div class="seg" id="fSubject" role="group" aria-labelledby="fSubjectLabel"><button data-v="all" class="active">全部</button><button data-v="ds">数据结构</button><button data-v="linux">Linux</button></div>
+            <div class="seg" id="fSubject" role="group" aria-labelledby="fSubjectLabel"><button data-v="all" class="active">全部</button><button data-v="ds">数据结构</button><button data-v="linux">Linux</button><button data-v="java">Java</button></div>
           </div>
           <div class="filter-field">
             <label for="fSet">范围</label>
@@ -140,7 +140,7 @@
     <section id="view-cheat" class="view">
       <div class="section-head">
         <div><h2>考前速记卡</h2><p class="muted">按考点汇总每题的一句话速记与答案，考前 10 分钟扫一遍。</p></div>
-        <div class="seg" id="cheatSubject"><button data-v="all" class="active">全部</button><button data-v="ds">数据结构</button><button data-v="linux">Linux</button></div>
+        <div class="seg" id="cheatSubject"><button data-v="all" class="active">全部</button><button data-v="ds">数据结构</button><button data-v="linux">Linux</button><button data-v="java">Java</button></div>
       </div>
       <input type="text" id="cheatSearch" placeholder="筛选考点或关键词">
       <div id="cheatList" class="cheat-list"></div>
@@ -217,7 +217,7 @@
             <li>在 <code>bank/addons/</code> 新建 <code>.js</code> 文件，按 <code>bank/schema.md</code> 的字段 push 到 <code>window.EXAM_BANK_ADDONS</code>。</li>
             <li>把文件名加入 <code>bank/addons/manifest.js</code> 的数组，刷新页面即自动加载。</li>
             <li>跑 <code>python tools/validate_bank.py</code> 校验字段与答案合法性。</li>
-            <li>原始 5 份资料在 <code>docs/sources/</code>，交接说明见 <code>docs/AI_HANDOFF.md</code>。</li>
+            <li>原始复习资料在 <code>docs/sources/</code>（含 Java 期末复习提纲），交接说明见 <code>docs/AI_HANDOFF.md</code>。</li>
           </ol>
           <p class="muted">也可以直接用下方「临时导入」粘贴 JSON 追加题目（仅存本机本次会话，适合快速验证）。</p>
         </div>
@@ -251,6 +251,7 @@
 <!-- 题库：主题库 + 扩展清单 -->
 <script src="bank/ds.js"></script>
 <script src="bank/linux.js"></script>
+<script src="bank/java.js"></script>
 <script src="bank/questions.js"></script>
 <script src="bank/copy-plan.js"></script>
 <script src="bank/textbook-map.js"></script>

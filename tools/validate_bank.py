@@ -6,7 +6,7 @@ from collections import Counter
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BANK = os.path.join(BASE, "bank")
-FILES = ["ds.js", "linux.js"]
+FILES = ["ds.js", "linux.js", "java.js"]
 ADDONS = os.path.join(BANK, "addons")
 if os.path.isdir(ADDONS):
     for fn in sorted(os.listdir(ADDONS)):
@@ -16,7 +16,7 @@ if os.path.isdir(ADDONS):
 loader = """
 global.window = global;
 %s
-const all = [].concat(window.DS_QUESTIONS || [], window.LX_QUESTIONS || [], window.EXAM_BANK_ADDONS || []);
+const all = [].concat(window.DS_QUESTIONS || [], window.LX_QUESTIONS || [], window.JAVA_QUESTIONS || [], window.EXAM_BANK_ADDONS || []);
 process.stdout.write(JSON.stringify(all));
 """ % "\n".join('require(%s);' % json.dumps(os.path.join(BANK, f).replace("\\", "/")) for f in FILES)
 
@@ -33,8 +33,8 @@ except Exception as e:
     sys.exit(1)
 
 REQUIRED = ["id", "subject", "type", "point", "source", "freq", "difficulty", "stem", "answer", "analysis"]
-TYPES = {"single", "judge", "blank", "calc", "essay", "op", "code"}
-SUBJECTS = {"ds", "linux"}
+TYPES = {"single", "judge", "blank", "calc", "essay", "op", "code", "term", "read", "design"}
+SUBJECTS = {"ds", "linux", "java"}
 
 errors = []
 seen = set()

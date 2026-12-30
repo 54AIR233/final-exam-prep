@@ -3,8 +3,9 @@
   "use strict";
 
   const KEY = "exam-prep-state-v1";
-  const TYPE_NAME = { single: "单选题", judge: "判断题", blank: "程序分析", calc: "算答题", essay: "论述/简答", op: "操作/应用", code: "C代码实战" };
-  const SUBJ_NAME = { ds: "数据结构", linux: "Linux 运维" };
+  const TYPE_NAME = { single: "单选题", judge: "判断题", blank: "程序分析", calc: "算答题", essay: "论述/简答", op: "操作/应用", code: "C代码实战", term: "名词解释", read: "程序阅读", design: "综合设计" };
+  const SUBJ_NAME = { ds: "数据结构", linux: "Linux 运维", java: "Java 程序设计" };
+  const SUBJ_KEYS = ["ds", "linux", "java"];
 
   // ---------- 状态 ----------
   let STORE = loadStore();
@@ -124,7 +125,7 @@
   function renderHome() {
     $("totalCount").textContent = ALL.length;
     const meta = window.EXAM_BANK.meta.exam;
-    $("examCards").innerHTML = ["ds", "linux"].map(k => {
+    $("examCards").innerHTML = SUBJ_KEYS.map(k => {
       const e = meta[k];
       const rows = e.sections.map(s => `<tr><td>${esc(s.name)}</td><td>${s.count}</td><td>${s.score}分</td></tr>`).join("");
       const tag = e.openBook ? '<span class="tag-open">开卷</span>' : '<span class="tag-close">闭卷 · ' + esc(e.duration || "") + '</span>';
@@ -139,6 +140,7 @@
       "<b>数据结构刚起步</b>，先做基础练习的前 10 道，熟悉线性表、栈、队列和树。答错后看解析，再回错题本重做。",
       "<b>开始练主观题</b>时，把小题的计算步骤和代码空先写在纸上，再对照解析。用资料页码找到同类例题，记住从哪一步开始。",
       "<b>Linux 闭卷 = 写全命令</b>：70 分主观题看「写得出」，背熟文件五步、权限三命令、磁盘五步、网络四步、服务三步、crontab 一行、脚本骨架。",
+      "<b>Java 闭卷 = 背定义 + 推程序</b>：名词解释 25 分背「定义+要点」，程序阅读 25 分逐行推输出，综合设计 30 分背熟 14 道编程题骨架；客观题重点背访问修饰符表、异常对照表、Integer 缓存 -128~127。",
       "<b>按真实分值模拟考</b>：用「模拟考」限时练一遍，客观题自动判分、主观题对照答案自评，暴露薄弱考点。",
       "<b>考前 10 分钟扫速记卡</b>：只看「速记卡」里的口诀和开卷定位，不再刷新题。"
     ].map(x => "<li>" + x + "</li>").join("");
@@ -492,12 +494,16 @@
     linux: [
       { type: "single", count: 20, score: 1 }, { type: "judge", count: 10, score: 1 },
       { type: "essay", count: 3, score: 7 }, { type: "op", count: 5, score: 6 }
+    ],
+    java: [
+      { type: "single", count: 10, score: 1 }, { type: "judge", count: 10, score: 1 },
+      { type: "term", count: 5, score: 5 }, { type: "read", count: 5, score: 5 }, { type: "design", count: 2, score: 15 }
     ]
   };
   function renderExamSetup() {
     if (exam) { renderExamRunning(); return; }
     $("examArea").innerHTML = "";
-    $("examSetup").innerHTML = ["ds", "linux"].map(subj => {
+    $("examSetup").innerHTML = SUBJ_KEYS.map(subj => {
       const pool = ALL.filter(q => q.subject === subj);
       const rows = PAPER[subj].map(s => {
         const avail = pool.filter(q => q.type === s.type).length;
@@ -950,7 +956,7 @@
       const b = e.target.closest("button[data-v]");
       if (!b) return;
       choosePracticeSubject(b.dataset.v);
-      if (b.dataset.v === "linux") $("fSet").value = "all";
+      if (b.dataset.v !== "ds" && b.dataset.v !== "all") $("fSet").value = "all";
       practiceIdx = 0; refreshPracticeList(); renderPractice();
     });
     $("cheatSubject").addEventListener("click", e => {

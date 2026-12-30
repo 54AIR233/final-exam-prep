@@ -1,6 +1,7 @@
 # AI 交接说明：继续完善出题 / 给应试分析
 
-> **合并版说明（2026-12-29）**：本仓库 `54AIR233/final-exam-prep-full` = 原 main 全部功能 + 抄书押题/教材划重点/进度迁移/课件资料。题库 **259 题**（主题库 185 + 扩展题库 74），`docs/sources/` 含 14 份原始资料（含教材官方样章 + 8 章电子课件）。在线 Pages：https://54AIR233.github.io/final-exam-prep-full/ 。原仓库 `54AIR233/final-exam-prep` 的 `main` 是另一个 AI 的版本，勿互相覆盖。下方「172 题」等旧数据仅指主题库历史，以实际 `python tools/validate_bank.py` 输出为准。
+> **合并版说明（2026-12-30 更新）**：本仓库 `54AIR233/final-exam-prep-full` = 原 main 全部功能 + 抄书押题/教材划重点/勾画教材/进度迁移/课件资料 + **Java 第三科**。题库 **372 题**（数据结构 133 + Linux 126 + Java 113，含扩展题库），`docs/sources/` 含 15 份原始资料（含教材官方样章 + 8 章电子课件 + Java期末复习提纲.docx）。在线 Pages：https://54AIR233.github.io/final-exam-prep-full/ 。原仓库 `54AIR233/final-exam-prep` 的 `main` 是另一个 AI 的版本，勿互相覆盖。下方「172 题」等旧数据仅指主题库历史，以实际 `python tools/validate_bank.py` 输出为准。
+> **Java 科目（闭卷）**：`bank/java.js` 113 题（单选38/判断20/名词解释25/程序阅读16/综合设计14），策略见 `docs/Java复习策略.md`；题型 term/read/design 走草稿板+自评，判分为 single/judge 自动、其余自评。新增科目需同步改 `bank/questions.js`(meta+聚合)、`tools/validate_bank.py`(FILES/SUBJECTS/TYPES)、`app.js`(SUBJ_NAME/SUBJ_KEYS/TYPE_NAME/PAPER)、`index.html`(科目按钮+script)、`styles.css`(chip配色)。
 > 我方独有策略文档：`docs/抄书押题策略.md`、`docs/教材划重点_梁海英李倩第三版.md`、`docs/教材勾画清单.md`；数据文件 `bank/copy-plan.js`、`bank/textbook-map.js`、`bank/highlight-map.js`。换电脑/换 AI 接手先读这些。
 > 已知口径冲突：教材课件 8.6 表把「直接选择排序」标为稳定，复习资料 PPT 题25/31 口径为不稳定，考试按复习资料答「不稳定」；`bank/highlight-map.js` 已标注。
 

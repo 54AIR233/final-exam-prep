@@ -10,6 +10,7 @@
   --radius:14px; --radius-sm:9px;
   --shadow:0 10px 30px rgba(0,0,0,.30); --shadow-lg:0 18px 46px rgba(0,0,0,.40);
   --ease:cubic-bezier(.22,.61,.36,1);
+    --chip-java-bg:#1c3d33; --chip-java-border:#2c6b58; --chip-java-text:#a6f0d2;
   /* 语义表面 */
   --code-bg:#0b111c; --code-text:#d5e6ff;
   --topbar-bg:rgba(12,17,27,.94);
@@ -39,6 +40,7 @@ html[data-theme="light"]{
   --chip-ds-bg:#efeaff; --chip-ds-border:#c9b8f5; --chip-ds-text:#5b3cb0;
   --chip-linux-bg:#e4f4fb; --chip-linux-border:#a9d8ec; --chip-linux-text:#155a7a;
   --chip-freq-bg:#fff0df; --chip-freq-border:#f0c191; --chip-freq-text:#a5570c;
+  --chip-java-bg:#e3f7ef; --chip-java-border:#a5dfc8; --chip-java-text:#0b6e4f;
   --point-text:#2457d6;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -144,6 +146,7 @@ select:focus,input:focus,textarea:focus{border-color:var(--accent)}
 .chip{padding:2px 9px;border-radius:6px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
 .chip.subj-ds{background:var(--chip-ds-bg);border-color:var(--chip-ds-border);color:var(--chip-ds-text)}
 .chip.subj-linux{background:var(--chip-linux-bg);border-color:var(--chip-linux-border);color:var(--chip-linux-text)}
+.chip.subj-java{background:var(--chip-java-bg);border-color:var(--chip-java-border);color:var(--chip-java-text)}
 .chip.freq3{background:var(--chip-freq-bg);border-color:var(--chip-freq-border);color:var(--chip-freq-text)}
 .chip.point{color:var(--point-text)}
 .qid{margin-left:auto;color:var(--dim);font-family:Consolas,monospace}
